@@ -1234,6 +1234,15 @@
   function sampleDigits(n){ return Array.from({length:n}).map(()=>randInt(0,9)); }
 
   // ---------- NY fetch (single row covers all 4 NY cards; pass a date for history) ----------
+  async function nyServerRows(dateKey){
+    const V = window.DrawBoardVip, base = V && V.apiBase && V.apiBase(); if(!base) return null;
+    try{
+      const r = await fetch(base + '/v1/results?state=NY&date=' + dateKey); if(!r.ok) return null;
+      const j = await r.json(), o = {};
+      (j.records||[]).forEach(x => { o[x.session + (x.family === 'pick3' ? '_daily' : '_win_4')] = x.digits; });
+      return Object.keys(o).length ? o : null;
+    }catch(e){ return null; }
+  }
   async function fetchNYDaily(dateStr){
     const key = dateStr || 'latest';
     // A date's row is only cached permanently once all four results are in (e.g. not mid-day, before the evening draw).
@@ -1244,11 +1253,14 @@
     } else {
       url = "https://data.ny.gov/resource/hsys-3def.json?$order=draw_date%20DESC&$limit=1";
     }
-    const res = await fetch(url);
-    if(!res.ok) throw new Error("bad status "+res.status);
-    const rows = await res.json();
-    if(!rows || !rows.length) throw new Error("no draw found for that date");
-    const row = rows[0];
+    let rows = null;
+    try{ const res = await fetch(url); if(res.ok) rows = await res.json(); }catch(e){ /* open-data feed unreachable: our server may still have the result */ }
+    // The state's open-data feed can lag by hours, so also ask our server (which collects from a second source) for that day.
+    const wantDate = dateStr || zoneDateKey('America/New_York', 0);
+    const sv = await nyServerRows(wantDate);
+    if((!rows || !rows.length) && !sv) throw new Error(rows === null ? "NY feed unavailable" : "no draw found for that date");
+    let row = rows && rows[0];
+    if(sv){ const same = row && String(row.draw_date).slice(0,10) === wantDate; row = Object.assign({ draw_date: wantDate + 'T12:00:00' }, sv, same ? row : {}); }
     const niceDate = row.draw_date ? new Date(row.draw_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : "";
     const data = {
       fetchedAt: Date.now(), date: niceDate,
@@ -1392,7 +1404,7 @@
         const nyData = await fetchNYDaily(viewDate);
         digits = toDigits(nyData[g.ny], g.digits);
         dateStr = nyData.date;
-        if(digits) isSample = false;
+        if(digits) isSample = false; else endpointAnswered = true;   // feed answered but this draw is not out yet: say so, never show sample digits
         if(!viewDate) setSyncOK();
       }catch(e){ if(viewDate) notFound = true; else setSyncWarn(); }
     } else if(customEndpoints[activeState]){
@@ -1511,28 +1523,30 @@ const VIP_CONFIG = {
   freeAccess: false,    // false = VIP needs a credit pass (server-verified). The server's FREE_VIP=1 setting can still open VIP to everyone.
   checkoutUrl: ''       // unused: credit packs and their Stripe links come from the server (CREDIT_PACKS)
 };
-const CODE = 'VIP', UID_KEY = 'drawboard_vip_uid';
+const CODE = 'VIP';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function uid(){
-  try{ let v = localStorage.getItem(UID_KEY); if(!v){ const a = new Uint8Array(16); crypto.getRandomValues(a); v = 'web_' + Array.from(a, b => b.toString(16).padStart(2,'0')).join(''); localStorage.setItem(UID_KEY, v); } return v; }
-  catch(e){ return null; }
-}
+const SES_KEY = 'lottonexa_session', USR_KEY = 'lottonexa_user';
+function sess(){ try{ return localStorage.getItem(SES_KEY); }catch(e){ return null; } }
+function setSess(t, u){ try{ if(t){ localStorage.setItem(SES_KEY, t); localStorage.setItem(USR_KEY, JSON.stringify(u || {})); } else { localStorage.removeItem(SES_KEY); localStorage.removeItem(USR_KEY); } }catch(e){} }
+function curUser(){ if(!sess()) return null; try{ return JSON.parse(localStorage.getItem(USR_KEY)) || {}; }catch(e){ return {}; } }
 const configured = () => !!VIP_CONFIG.apiBase;
 const base = () => VIP_CONFIG.apiBase.replace(/\/$/, '');
 const today = () => H.zoneDateKey('America/New_York', 0);
 
 let acct = null, msg = '', passHours = 24, vip = false, checkedAt = 0, checking = null, lastError = null, picks = [], summary = null, panelEl = null, tab = 'board', copied = null;
 
-async function api(path, withUser, method){
-  const headers = {}; if(withUser){ const id = uid(); if(id) headers['X-App-User-Id'] = id; }
-  const r = await fetch(base() + path, { headers, method: method || 'GET' });
+async function api(path, withUser, method, bodyObj){
+  const headers = {}; if(withUser){ const t = sess(); if(t) headers['X-Session'] = t; }
+  if(bodyObj) headers['Content-Type'] = 'application/json';
+  const r = await fetch(base() + path, { headers, method: method || 'GET', body: bodyObj ? JSON.stringify(bodyObj) : undefined });
   const j = await r.json().catch(() => ({}));
-  if(!r.ok){ const e = new Error(j.error || 'HTTP ' + r.status); e.status = r.status; throw e; }
+  if(!r.ok){ if(r.status === 401 && withUser && sess() && path.indexOf('/auth/') < 0){ setSess(null); acct = null; vip = false; } const e = new Error(j.error || 'HTTP ' + r.status); e.status = r.status; throw e; }
   return j;
 }
 function check(force){
   if(VIP_CONFIG.freeAccess){ vip = true; if(!configured()){ picks = []; return Promise.resolve(true); } }
   else if(!configured()) return Promise.resolve(false);
+  if(configured() && !curUser()){ vip = false; picks = []; return Promise.resolve(false); }   // VIP needs an account
   if(!force && checking) return checking;
   if(!force && Date.now() - checkedAt < 5*60*1000) return Promise.resolve(vip);
   checking = api('/v1/picks?date=' + today(), true).then(j => { vip = true; picks = j.picks || []; lastError = null; return true; })
@@ -1540,63 +1554,96 @@ function check(force){
     .then(v => { checkedAt = Date.now(); checking = null; return v; });
   return checking;
 }
-window.DrawBoardVip = { configured, check: () => check(false), isVip: () => vip, apiBase: () => configured() ? base() : '' };
+window.DrawBoardVip = { configured, check: () => check(false), isVip: () => vip, loggedIn: () => !!curUser(), apiBase: () => configured() ? base() : '' };
 // With a server configured, other states' live results come from it (the server calls magayo; no key or CORS issue in the browser).
 if(configured()){
   const eps = H.getEndpoints && H.getEndpoints();
   ['FL','GA','TN','NJ','TX'].forEach(c => { if(eps && !eps[c]){ eps[c] = base() + '/v1/site/' + c; } });
 }
 
-async function loadAcct(){ if(!configured()) return; try{ acct = await api('/v1/credits', true); }catch(e){ /* leave as is */ } }
+async function loadAcct(){ if(!configured() || !curUser()) { acct = null; return; } try{ acct = await api('/v1/credits', true); const u = curUser(); if(acct.user && u && u.email !== acct.user.email) setSess(sess(), acct.user); }catch(e){ acct = null; } setChip(); }
+function setChip(){ const c = document.getElementById('userChip'); if(!c) return; const u = curUser(); c.textContent = u && acct ? '◉ ' + (u.email || '').split('@')[0] + ' · ' + acct.balance + ' cr' : u ? '◉ Account' : 'Log in'; }
+function refreshAll(){ setChip(); if(panelEl && H.isActive(CODE)) render(); if(credEl && H.isActive('CREDITS')) drawCredits(); }
 async function unlock(){
   msg = '';
   try{ await api('/v1/vip/unlock', true, 'POST'); await check(true); await loadAcct(); }
   catch(e){ msg = e.status === 402 ? 'You need at least 1 credit. Buy credits first.' : e.message; await loadAcct(); }
-  render(); if(credEl) drawCredits();
+  refreshAll();
 }
+// ---- login / sign-up (accounts live on the server; this page only keeps a session token) ----
+let authMode = 'login', authMsg = '', authEmail = '', authAdult = false;
+function authHTML(why){
+  const login = authMode === 'login';
+  return '<div class="play-card"><div class="card-title">'+(login ? 'Log in' : 'Create your account')+'</div><p class="an-sub">'+why+'</p>' +
+    '<div style="display:grid;gap:8px;max-width:360px"><input id="auEmail" type="email" autocomplete="email" placeholder="Email" value="'+esc(authEmail)+'">' +
+    '<input id="auPw" type="password" autocomplete="'+(login ? 'current-password' : 'new-password')+'" placeholder="Password'+(login ? '' : ' (8 or more characters)')+'">' +
+    (login ? '' : '<label class="an-sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="auAdult"'+(authAdult ? ' checked' : '')+'> I am 18 or older</label>') +
+    (authMsg ? '<div class="an-note warn">'+esc(authMsg)+'</div>' : '') +
+    '<button class="btn btn-primary" data-au="submit">'+(login ? 'Log in' : 'Sign up')+'</button>' +
+    '<button class="linkbtn" data-au="switch">'+(login ? 'No account yet? Sign up' : 'Already have an account? Log in')+'</button></div></div>';
+}
+async function authAction(root, a){
+  if(a === 'switch'){ authMode = authMode === 'login' ? 'signup' : 'login'; authMsg = ''; refreshAll(); return; }
+  if(a === 'logout'){ try{ await api('/v1/auth/logout', true, 'POST'); }catch(e){} setSess(null); acct = null; vip = false; picks = []; checkedAt = 0; authMsg = ''; authMode = 'login'; refreshAll(); return; }
+  const email = (root.querySelector('#auEmail') || {}).value || '', pw = (root.querySelector('#auPw') || {}).value || '', adult = !!(root.querySelector('#auAdult') || {}).checked;
+  authEmail = email; authAdult = adult;
+  try{
+    const j = await api('/v1/auth/' + (authMode === 'login' ? 'login' : 'signup'), false, 'POST', { email, password: pw, adult });
+    setSess(j.token, j.user); authMsg = ''; authEmail = ''; authAdult = false; checkedAt = 0; await check(true); await loadAcct();
+  }catch(e){ authMsg = e.message; }
+  refreshAll();
+}
+function bindAuth(panel){
+  panel.addEventListener('click', e => { const t = e.target.closest('[data-au]'); if(t) authAction(panel, t.dataset.au); });
+  panel.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.closest('#auPw')) authAction(panel, 'submit'); });
+}
+const userBar = () => { const u = curUser(); return u ? '<div class="an-sub" style="margin:6px 0">Signed in as <b>'+esc(u.email || '')+'</b> · <button class="linkbtn" data-au="logout">Log out</button></div>' : ''; };
 let credEl = null, packs = null;
 async function drawCredits(){
   if(!credEl) return;
   if(!configured()){ credEl.innerHTML = '<div class="an-note warn"><b>Credits are not enabled on this site yet.</b></div>'; return; }
+  const head = '<div class="state-head"><div><div class="state-title">Credits</div><div class="state-meta">Credits unlock VIP: Pick Analyzer, Daily Top Picks and posted picks.</div></div></div>';
+  if(!curUser()){ credEl.innerHTML = head + authHTML('Log in or sign up to buy credits and use VIP.'); return; }
   if(!packs){ try{ const j = await api('/v1/credits/packs', false); packs = j.packs || []; passHours = j.passHours || 24; }catch(e){ packs = []; } }
-  await loadAcct(); const id = uid();
-  let h = '<div class="state-head"><div><div class="state-title">Credits</div><div class="state-meta">Buy credits, then spend 1 credit for '+passHours+' hours of VIP (Pick Analyzer, Daily Top Picks, posted picks).</div></div></div>' +
+  await loadAcct();
+  if(!curUser()){ credEl.innerHTML = head + authHTML('Your session ended. Please log in again.'); return; }
+  let h = head + userBar() +
     '<div class="an-disclaimer">Credits give access to information and statistics. They have no cash value and cannot be withdrawn. Rankings are <b>not predictions</b> and do not improve your odds. Draws are random. Problem gambling help: 1-800-GAMBLER.</div>';
   h += '<div class="play-card"><div class="card-title">Your balance: <b>'+(acct ? acct.balance : '—')+'</b> credit'+(acct && acct.balance===1?'':'s')+'</div>' +
-    (acct && acct.free ? '<p class="an-sub">VIP is currently free for everyone.</p>' : acct && acct.vipUntil ? '<p class="an-sub">VIP pass active until '+esc(new Date(acct.vipUntil).toLocaleString())+'.</p>' : '<p class="an-sub">No active VIP pass.</p>') +
-    '<button class="btn btn-primary" data-cr="unlock">Unlock VIP · 1 credit</button> <button class="btn" data-cr="refresh">I paid — refresh my balance</button>' + (msg ? '<div class="an-note warn" style="margin-top:8px">'+esc(msg)+'</div>' : '') + '</div>';
+    (acct && acct.free ? '<p class="an-sub"><b>VIP is free for now</b> — you can open it without spending credits.</p>' : acct && acct.vipUntil ? '<p class="an-sub">VIP pass active until '+esc(new Date(acct.vipUntil).toLocaleString())+'.</p>' : '<p class="an-sub">No active VIP pass. 1 credit = '+passHours+' hours of VIP.</p>') +
+    (acct && acct.free ? '' : '<button class="btn btn-primary" data-cr="unlock">Unlock VIP · 1 credit</button> ') + '<button class="btn" data-cr="refresh">I paid — refresh my balance</button>' + (msg ? '<div class="an-note warn" style="margin-top:8px">'+esc(msg)+'</div>' : '') + '</div>';
   h += '<div class="play-card"><div class="card-title">Buy credits</div>';
   if(!packs.length) h += '<div class="an-note warn">Credit packs are not available yet.</div>';
+  const me = acct && acct.user;
   packs.forEach(p => {
-    const url = p.url + (p.url.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(id || '');
+    const url = p.url + (p.url.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(me ? me.id : '') + (me ? '&prefilled_email=' + encodeURIComponent(me.email) : '');
     h += '<div class="mini-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.12))"><span><b>'+esc(p.label)+'</b> · $'+(p.amount_cents/100).toFixed(2)+'</span><a class="btn btn-primary" href="'+esc(url)+'" target="_blank" rel="noopener">Buy</a></div>';
   });
-  h += '<p class="an-sub">After paying, come back and tap “I paid — refresh my balance”. Payments are handled by Stripe; we never see your card.</p></div>';
-  h += '<div class="play-card"><div class="card-title">Your account ID</div><p class="an-sub">Credits belong to this browser. Save this ID to use your credits on another device or after clearing your browser data. <b>Keep it private — anyone with it can spend your credits.</b></p>' +
-    '<code style="word-break:break-all">'+esc(id || 'unavailable (browser storage is blocked)')+'</code><div style="margin-top:8px"><input id="crRestore" placeholder="Paste an account ID to restore" style="width:70%"> <button class="btn" data-cr="restore">Restore</button></div></div>';
+  h += '<p class="an-sub">After paying, come back and tap “I paid — refresh my balance”. Payments are handled by Stripe; we never see your card. Credits are added to the account you are signed in to.</p></div>';
   credEl.innerHTML = h;
 }
 H.registerTab('CREDITS', {
   label: '💳 Credits',
   render(panel){
     credEl = panel; msg = '';
-    if(!panel._crBound){ panel._crBound = true; panel.addEventListener('click', async e => {
+    if(!panel._crBound){ panel._crBound = true; bindAuth(panel); panel.addEventListener('click', async e => {
       const t = e.target.closest('[data-cr]'); if(!t) return; const a = t.dataset.cr;
       if(a === 'unlock') await unlock();
       else if(a === 'refresh'){ await loadAcct(); await check(true); await drawCredits(); }
-      else if(a === 'restore'){ const v = (document.getElementById('crRestore').value || '').trim();
-        if(!/^web_[0-9a-f]{32}$/.test(v)){ msg = 'That does not look like a valid account ID.'; await drawCredits(); return; }
-        try{ localStorage.setItem(UID_KEY, v); }catch(err){} checkedAt = 0; msg = 'Account restored.'; await check(true); await drawCredits(); }
     }); }
     drawCredits();
   }
 });
-(function(){ const c = document.getElementById('userChip'); if(c) c.addEventListener('click', () => H.goToTab('CREDITS')); })();
+(function(){ const c = document.getElementById('userChip'); if(c){ c.textContent = 'Log in'; c.addEventListener('click', () => H.goToTab('CREDITS')); } loadAcct(); })();
 
 function render(){
   if(!panelEl) return;
+  if(configured() && !curUser()){
+    panelEl.innerHTML = '<div class="state-head"><div><div class="state-title">VIP</div><div class="state-meta">Pick Analyzer access and daily posted picks.</div></div></div>' + authHTML('Log in or sign up to open VIP.');
+    return;
+  }
   const dis = '<div class="an-disclaimer"><b>Read this first.</b> Draws are random. Rankings and posted picks are <b>not predictions</b> and do not improve your odds of winning. VIP is for entertainment and information. Play responsibly — problem gambling help: 1-800-GAMBLER.</div>';
-  let h = '<div class="state-head"><div><div class="state-title">VIP '+(vip ? '<span class="free-pill">active</span>' : '')+'</div><div class="state-meta">Pick Analyzer access and daily posted picks.</div></div></div>' + dis;
+  let h = '<div class="state-head"><div><div class="state-title">VIP '+(vip ? '<span class="free-pill">active</span>' : '')+'</div><div class="state-meta">Pick Analyzer access and daily posted picks.</div></div></div>' + userBar() + dis;
   if(!configured() && !VIP_CONFIG.freeAccess){
     h += '<div class="an-note warn"><b>VIP is not enabled on this site yet.</b> The site owner must set <code>VIP_CONFIG.apiBase</code> (and a checkout link). Nothing is unlocked without a server-verified subscription.</div>';
     panelEl.innerHTML = h; return;
@@ -1665,7 +1712,7 @@ H.registerTab(CODE, {
   render(panel){
     panelEl = panel;
     if(!panel._vipBound){
-      panel._vipBound = true;
+      panel._vipBound = true; bindAuth(panel);
       panel.addEventListener('click', e => {
         const t = e.target.closest('[data-vip]'); if(!t) return;
         const a = t.dataset.vip;
@@ -2572,7 +2619,7 @@ H.registerTab(CODE, {
       V.check().then(ok => {
         if(!H.isActive(CODE)) return;
         if(ok) start();
-        else { root.innerHTML = '<div class="an-empty"><b>Pick Analyzer is a VIP feature.</b><br>Spend 1 credit for a 24-hour VIP pass to unlock it.<br><br><button class="btn btn-primary" id="anGoVip">Go to VIP</button></div>'; const b = document.getElementById('anGoVip'); if(b) b.onclick = () => H.goToTab('VIP'); }
+        else { root.innerHTML = '<div class="an-empty"><b>Pick Analyzer is part of VIP.</b><br>Log in (or sign up) and open VIP to use it.<br><br><button class="btn btn-primary" id="anGoVip">Go to VIP</button></div>'; const b = document.getElementById('anGoVip'); if(b) b.onclick = () => H.goToTab('VIP'); }
       });
     } else start();
   }
