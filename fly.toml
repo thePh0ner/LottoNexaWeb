@@ -1,6 +1,6 @@
 # LottoNexa on Fly.io — one small always-on machine with a persistent volume.
 # Change `app` to a unique name (e.g. lottonexa-yourname) and PUBLIC_URL to match: https://<app>.fly.dev
-app = "lottonexa-CHANGE-ME"
+app = "lottonexa-change-me"
 primary_region = "ewr"
 
 [build]
@@ -10,7 +10,7 @@ primary_region = "ewr"
   PORT = "8787"
   DATA_FILE = "/data/db.json"
   FREE_VIP = "1"
-  PUBLIC_URL = "https://lottonexa-CHANGE-ME.fly.dev"
+  PUBLIC_URL = "https://lottonexa-change-me.fly.dev"
 
 [mounts]
   source = "lottonexa_data"
