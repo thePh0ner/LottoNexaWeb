@@ -231,5 +231,42 @@
     "magayo": "us_tx_daily4_night"
    }
   ]
+ },
+ "NY": {
+  "tz": "America/New_York",
+  "games": [
+   {
+    "id": "ny-n-mid",
+    "family": "pick3",
+    "session": "midday",
+    "hour": 14,
+    "minute": 30,
+    "magayo": "us_ny_numbers_mid"
+   },
+   {
+    "id": "ny-n-eve",
+    "family": "pick3",
+    "session": "evening",
+    "hour": 22,
+    "minute": 30,
+    "magayo": "us_ny_numbers_eve"
+   },
+   {
+    "id": "ny-w-mid",
+    "family": "pick4",
+    "session": "midday",
+    "hour": 14,
+    "minute": 30,
+    "magayo": "us_ny_win4_mid"
+   },
+   {
+    "id": "ny-w-eve",
+    "family": "pick4",
+    "session": "evening",
+    "hour": 22,
+    "minute": 30,
+    "magayo": "us_ny_win4_eve"
+   }
+  ]
  }
 }
