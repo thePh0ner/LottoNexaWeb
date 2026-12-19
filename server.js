@@ -171,7 +171,10 @@ function createApp(opts) {
       // One deployment can serve the website too (same origin: no CORS, nothing to host separately). The page's apiBase is filled in from PUBLIC_URL.
       if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/index.html') && fs.existsSync(o.siteFile)) {
         let page = fs.readFileSync(o.siteFile, 'utf8');
-        if (o.publicUrl) page = page.replace("apiBase: '',", "apiBase: " + JSON.stringify(o.publicUrl.replace(/\/$/, '')) + ",");
+        // Use PUBLIC_URL only if it looks real; otherwise derive this server's own address from the request (a leftover placeholder must not break the site).
+        let origin = (o.publicUrl && !/CHANGE-ME/i.test(o.publicUrl)) ? o.publicUrl.replace(/\/$/, '') : '';
+        if (!origin && req.headers.host) { const fp = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim(); origin = (fp || (/^(localhost|127\.)/.test(req.headers.host) ? 'http' : 'https')) + '://' + req.headers.host; }
+        if (origin) page = page.replace("apiBase: '',", "apiBase: " + JSON.stringify(origin) + ",");
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(page);
       }
 
