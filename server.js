@@ -13,7 +13,7 @@ const SESSIONS = ['morning', 'midday', 'day', 'evening', 'night'];
 function todayET(now) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now)); }
 
 function createApp(opts) {
-  const o = Object.assign({ dataFile: path.join(__dirname, 'data.json'), adminToken: '', rcSecret: '', fetchFn: (typeof fetch !== 'undefined' ? fetch : null), now: () => Date.now(), entitlement: 'vip', allowedOrigin: '', testVipIds: [], freeVip: false, siteFile: path.join(__dirname, 'site', 'index.html'), publicUrl: '', magayoKey: '', magayoBase: 'https://www.magayo.com/api/results.php' }, opts);
+  const o = Object.assign({ dataFile: path.join(__dirname, 'data.json'), adminToken: '', rcSecret: '', fetchFn: (typeof fetch !== 'undefined' ? fetch : null), now: () => Date.now(), entitlement: 'vip', allowedOrigin: '', testVipIds: [], freeVip: false, siteFile: path.join(__dirname, 'site', 'index.html'), publicUrl: '', magayoKey: '', magayoMonthlyLimit: 950, magayoBase: 'https://www.magayo.com/api/results.php' }, opts);
   if (!o.adminToken || o.adminToken.length < 16) throw new Error('ADMIN_TOKEN must be set (16+ characters)');
   let db = { picks: [], results: [] };
   try { db = JSON.parse(fs.readFileSync(o.dataFile, 'utf8')); } catch (e) { /* first run */ }
@@ -87,17 +87,21 @@ function createApp(opts) {
 
 
   // ---- live collector: calls magayo SERVER-SIDE (the key never reaches a browser; CORS is not an issue for servers) ----
-  const lastTry = new Map();
-  let lastCollect = null;   // shown on /v1/status so problems are visible without logs
+  const lastTry = new Map(), attempts = new Map();
+  let lastCollect = null, pausedUntil = 0;   // pausedUntil: set when magayo says the API limit is reached (error 303)   // shown on /v1/status so problems are visible without logs
   function localNow(tz, now) {
     const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(now)).forEach(x => { p[x.type] = x.value; });
     return { date: p.year + '-' + p.month + '-' + p.day, minutes: +p.hour * 60 + +p.minute };
   }
   async function magayoFetch(code, date) {
     const url = o.magayoBase + '?api_key=' + encodeURIComponent(o.magayoKey) + '&game=' + encodeURIComponent(code) + (date ? '&draw=' + encodeURIComponent(date) : '');
+    const mo = new Date(o.now()).toISOString().slice(0, 7);
+    if (!db.quota || db.quota.month !== mo) db.quota = { month: mo, used: 0 };
+    if (db.quota.used >= o.magayoMonthlyLimit) throw new Error('monthly budget reached (' + db.quota.used + '/' + o.magayoMonthlyLimit + ')');
+    db.quota.used++; save();
     const r = await o.fetchFn(url); if (!r.ok) throw new Error('magayo HTTP ' + r.status);
     const j = await r.json(); if (j.error && Number(j.error) !== 0) throw new Error('magayo error ' + j.error);
-    return { date: E.normalizeDate(String(j.date || '').slice(0, 10)), digits: String(j.results || '').split(',')[0].replace(/\D/g, '') };
+    return { date: E.normalizeDate(String(j.draw || j.date || '').slice(0, 10)), digits: String(j.results || '').split(',')[0].replace(/\D/g, '') };
   }
   // Stores a result only if magayo's own draw date matches the date we asked about, and the digits validate. Never guesses.
   async function ingest(state, g, date, useLatest) {
@@ -111,19 +115,22 @@ function createApp(opts) {
   }
   async function collect() {
     if (!o.magayoKey) return { skipped: 'MAGAYO_KEY not set' };
+    if (o.now() < pausedUntil) return { skipped: 'paused: magayo API limit reached (303); retrying at ' + new Date(pausedUntil).toISOString() };
     const stat = { added: 0, tried: 0, errors: [], notes: [] };
     for (const st of Object.keys(CATALOG)) {
       const c = CATALOG[st], ln = localNow(c.tz, o.now());
       for (const g of c.games) {
         if (ln.minutes < g.hour * 60 + g.minute + 5) continue;                         // draw not finished yet
         if (results.has(E.recordId(st, g.family, g.session, ln.date))) continue;       // already have today's result
-        const k = st + g.id; if (o.now() - (lastTry.get(k) || 0) < 4 * 60000) continue; // be gentle with the API quota
-        lastTry.set(k, o.now());
-        try { stat.tried++; const out = await ingest(st, g, ln.date, true); if (out === 'added') stat.added++; else if (out !== 'have') stat.notes.push(st + ' ' + g.id + ': ' + out); } catch (e) { stat.errors.push(st + ' ' + g.id + ': ' + e.message); }
+        const k = st + g.id; if (o.now() - (lastTry.get(k) || 0) < 15 * 60000) continue; // be gentle with the API quota (free plans are small)
+        const ak = k + ln.date, n = (attempts.get(ak) || 0); if (n >= 5) continue;   // at most 5 tries per game per day
+        attempts.set(ak, n + 1); lastTry.set(k, o.now());
+        try { stat.tried++; const out = await ingest(st, g, ln.date, true); if (out === 'added') stat.added++; else if (out !== 'have') stat.notes.push(st + ' ' + g.id + ': ' + out); } catch (e) { stat.errors.push(st + ' ' + g.id + ': ' + e.message); if (/error (303|300|10\d)\b|monthly budget/.test(e.message)) { pausedUntil = o.now() + 60 * 60000; stat.errors.push('collector paused 60 min: ' + e.message); break; } }
       }
+      if (o.now() < pausedUntil) break;
     }
     if (stat.added) save();
-    if (stat.tried) lastCollect = { at: o.now(), tried: stat.tried, added: stat.added, errors: stat.errors.slice(0, 8), notes: stat.notes.slice(0, 8) };
+    if (stat.tried) lastCollect = { at: o.now(), pausedUntil: pausedUntil > o.now() ? pausedUntil : null, tried: stat.tried, added: stat.added, errors: stat.errors.slice(0, 8), notes: stat.notes.slice(0, 8) };
     return stat;
   }
   async function backfill(state, from, to) {      // uses one API call per game per day — mind your quota
@@ -184,7 +191,7 @@ function createApp(opts) {
       }
       if (route === 'GET /v1/status') {
         const per = {}; results.forEach(r => { const k = r.state + ' ' + r.family + ' ' + r.session; if (!per[k] || r.date > per[k].last) per[k] = { last: r.date, fetchedAt: r.fetchedAt }; });
-        return json(res, 200, { collector: !!o.magayoKey, lastCollect, series: per });
+        return json(res, 200, { collector: !!o.magayoKey, quota: db.quota || null, lastCollect, series: per });
       }
       if (route === 'GET /v1/picks/summary') { await settle(); return json(res, 200, summary()); }
       if (route === 'GET /v1/results') {
@@ -231,7 +238,7 @@ function createApp(opts) {
 
 module.exports = { createApp, todayET };
 if (require.main === module) {
-  const app = createApp({ adminToken: process.env.ADMIN_TOKEN || '', rcSecret: process.env.RC_SECRET || '', allowedOrigin: process.env.ALLOWED_ORIGIN || '', freeVip: process.env.FREE_VIP === '1', publicUrl: process.env.PUBLIC_URL || '', magayoKey: process.env.MAGAYO_KEY || '', dataFile: process.env.DATA_FILE || path.join(__dirname, 'data.json'), testVipIds: (process.env.TEST_VIP_IDS || '').split(',').map(x => x.trim()).filter(Boolean) });
+  const app = createApp({ adminToken: process.env.ADMIN_TOKEN || '', rcSecret: process.env.RC_SECRET || '', allowedOrigin: process.env.ALLOWED_ORIGIN || '', freeVip: process.env.FREE_VIP === '1', publicUrl: process.env.PUBLIC_URL || '', magayoKey: process.env.MAGAYO_KEY || '', magayoMonthlyLimit: +process.env.MAGAYO_MONTHLY_LIMIT || 950, dataFile: process.env.DATA_FILE || path.join(__dirname, 'data.json'), testVipIds: (process.env.TEST_VIP_IDS || '').split(',').map(x => x.trim()).filter(Boolean) });
   const port = +process.env.PORT || 8787;
   if (process.env.MAGAYO_KEY) { setInterval(() => app.collect().catch(e => console.error('collect', e.message)), 5 * 60000); app.collect().catch(() => {}); }
   http.createServer(app.handler).listen(port, () => console.log('LottoNexa API on :' + port + ' (put it behind HTTPS)'));
