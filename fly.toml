@@ -1,7 +1,7 @@
 # LottoNexa on Fly.io — one small always-on machine with a persistent volume.
 # Change `app` to a unique name (e.g. lottonexa-yourname) and PUBLIC_URL to match: https://<app>.fly.dev
 app = "lottonexa-change-me"
-primary_region = "ewr"
+primary_region = "iad"
 
 [build]
   dockerfile = "Dockerfile"
