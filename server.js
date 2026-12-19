@@ -88,6 +88,7 @@ function createApp(opts) {
 
   // ---- live collector: calls magayo SERVER-SIDE (the key never reaches a browser; CORS is not an issue for servers) ----
   const lastTry = new Map();
+  let lastCollect = null;   // shown on /v1/status so problems are visible without logs
   function localNow(tz, now) {
     const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(now)).forEach(x => { p[x.type] = x.value; });
     return { date: p.year + '-' + p.month + '-' + p.day, minutes: +p.hour * 60 + +p.minute };
@@ -99,8 +100,8 @@ function createApp(opts) {
     return { date: E.normalizeDate(String(j.date || '').slice(0, 10)), digits: String(j.results || '').split(',')[0].replace(/\D/g, '') };
   }
   // Stores a result only if magayo's own draw date matches the date we asked about, and the digits validate. Never guesses.
-  async function ingest(state, g, date) {
-    const got = await magayoFetch(g.magayo, date);
+  async function ingest(state, g, date, useLatest) {
+    const got = await magayoFetch(g.magayo, useLatest ? null : date);   // today's draw: ask for the latest result and check its date; history: ask for the specific day
     if (!got.date || (date && got.date !== date)) return 'no-result';
     if (got.digits.length !== E.FAMILY_DIGITS[g.family]) return 'invalid';   // never zero-pad a provider value: a short result is wrong, not a leading zero
     const m = E.makeRecord({ state, family: g.family, session: g.session, date: got.date, digits: got.digits, source: 'magayo (' + g.magayo + ')', fetchedAt: o.now() });
@@ -110,7 +111,7 @@ function createApp(opts) {
   }
   async function collect() {
     if (!o.magayoKey) return { skipped: 'MAGAYO_KEY not set' };
-    const stat = { added: 0, errors: [] };
+    const stat = { added: 0, tried: 0, errors: [], notes: [] };
     for (const st of Object.keys(CATALOG)) {
       const c = CATALOG[st], ln = localNow(c.tz, o.now());
       for (const g of c.games) {
@@ -118,10 +119,11 @@ function createApp(opts) {
         if (results.has(E.recordId(st, g.family, g.session, ln.date))) continue;       // already have today's result
         const k = st + g.id; if (o.now() - (lastTry.get(k) || 0) < 4 * 60000) continue; // be gentle with the API quota
         lastTry.set(k, o.now());
-        try { if (await ingest(st, g, ln.date) === 'added') stat.added++; } catch (e) { stat.errors.push(st + ' ' + g.id + ': ' + e.message); }
+        try { stat.tried++; const out = await ingest(st, g, ln.date, true); if (out === 'added') stat.added++; else if (out !== 'have') stat.notes.push(st + ' ' + g.id + ': ' + out); } catch (e) { stat.errors.push(st + ' ' + g.id + ': ' + e.message); }
       }
     }
     if (stat.added) save();
+    if (stat.tried) lastCollect = { at: o.now(), tried: stat.tried, added: stat.added, errors: stat.errors.slice(0, 8), notes: stat.notes.slice(0, 8) };
     return stat;
   }
   async function backfill(state, from, to) {      // uses one API call per game per day — mind your quota
@@ -182,7 +184,7 @@ function createApp(opts) {
       }
       if (route === 'GET /v1/status') {
         const per = {}; results.forEach(r => { const k = r.state + ' ' + r.family + ' ' + r.session; if (!per[k] || r.date > per[k].last) per[k] = { last: r.date, fetchedAt: r.fetchedAt }; });
-        return json(res, 200, { collector: !!o.magayoKey, series: per });
+        return json(res, 200, { collector: !!o.magayoKey, lastCollect, series: per });
       }
       if (route === 'GET /v1/picks/summary') { await settle(); return json(res, 200, summary()); }
       if (route === 'GET /v1/results') {
