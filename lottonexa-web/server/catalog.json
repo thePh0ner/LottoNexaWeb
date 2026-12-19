@@ -1,0 +1,235 @@
+{
+ "FL": {
+  "tz": "America/New_York",
+  "games": [
+   {
+    "id": "p3-mid",
+    "family": "pick3",
+    "session": "midday",
+    "hour": 13,
+    "minute": 30,
+    "magayo": "us_fl_pick3_mid"
+   },
+   {
+    "id": "p4-mid",
+    "family": "pick4",
+    "session": "midday",
+    "hour": 13,
+    "minute": 30,
+    "magayo": "us_fl_pick4_mid"
+   },
+   {
+    "id": "p3-eve",
+    "family": "pick3",
+    "session": "evening",
+    "hour": 21,
+    "minute": 45,
+    "magayo": "us_fl_pick3_eve"
+   },
+   {
+    "id": "p4-eve",
+    "family": "pick4",
+    "session": "evening",
+    "hour": 21,
+    "minute": 45,
+    "magayo": "us_fl_pick4_eve"
+   }
+  ]
+ },
+ "GA": {
+  "tz": "America/New_York",
+  "games": [
+   {
+    "id": "c3-mid",
+    "family": "pick3",
+    "session": "midday",
+    "hour": 12,
+    "minute": 29,
+    "magayo": "us_ga_cash3_mid"
+   },
+   {
+    "id": "c4-mid",
+    "family": "pick4",
+    "session": "midday",
+    "hour": 12,
+    "minute": 29,
+    "magayo": "us_ga_cash4_mid"
+   },
+   {
+    "id": "c3-eve",
+    "family": "pick3",
+    "session": "evening",
+    "hour": 18,
+    "minute": 59,
+    "magayo": "us_ga_cash3_eve"
+   },
+   {
+    "id": "c4-eve",
+    "family": "pick4",
+    "session": "evening",
+    "hour": 18,
+    "minute": 59,
+    "magayo": "us_ga_cash4_eve"
+   },
+   {
+    "id": "c3-nit",
+    "family": "pick3",
+    "session": "night",
+    "hour": 23,
+    "minute": 34,
+    "magayo": "us_ga_cash3_night"
+   },
+   {
+    "id": "c4-nit",
+    "family": "pick4",
+    "session": "night",
+    "hour": 23,
+    "minute": 34,
+    "magayo": "us_ga_cash4_night"
+   }
+  ]
+ },
+ "TN": {
+  "tz": "America/Chicago",
+  "games": [
+   {
+    "id": "c3-mor",
+    "family": "pick3",
+    "session": "morning",
+    "hour": 11,
+    "minute": 14,
+    "magayo": "us_tn_cash3_mor"
+   },
+   {
+    "id": "c4-mor",
+    "family": "pick4",
+    "session": "morning",
+    "hour": 11,
+    "minute": 14,
+    "magayo": "us_tn_cash4_mor"
+   },
+   {
+    "id": "c3-mid",
+    "family": "pick3",
+    "session": "midday",
+    "hour": 13,
+    "minute": 29,
+    "magayo": "us_tn_cash3_mid"
+   },
+   {
+    "id": "c4-mid",
+    "family": "pick4",
+    "session": "midday",
+    "hour": 13,
+    "minute": 29,
+    "magayo": "us_tn_cash4_mid"
+   },
+   {
+    "id": "c3-eve",
+    "family": "pick3",
+    "session": "evening",
+    "hour": 19,
+    "minute": 59,
+    "magayo": "us_tn_cash3_eve"
+   },
+   {
+    "id": "c4-eve",
+    "family": "pick4",
+    "session": "evening",
+    "hour": 19,
+    "minute": 59,
+    "magayo": "us_tn_cash4_eve"
+   }
+  ]
+ },
+ "NJ": {
+  "tz": "America/New_York",
+  "games": [
+   {
+    "id": "p3-mid",
+    "family": "pick3",
+    "session": "midday",
+    "hour": 12,
+    "minute": 59,
+    "magayo": "us_nj_pick3_mid"
+   },
+   {
+    "id": "p4-mid",
+    "family": "pick4",
+    "session": "midday",
+    "hour": 12,
+    "minute": 59,
+    "magayo": "us_nj_pick4_mid"
+   },
+   {
+    "id": "p3-eve",
+    "family": "pick3",
+    "session": "evening",
+    "hour": 22,
+    "minute": 57,
+    "magayo": "us_nj_pick3_eve"
+   },
+   {
+    "id": "p4-eve",
+    "family": "pick4",
+    "session": "evening",
+    "hour": 22,
+    "minute": 57,
+    "magayo": "us_nj_pick4_eve"
+   }
+  ]
+ },
+ "TX": {
+  "tz": "America/Chicago",
+  "games": [
+   {
+    "id": "p3-mor",
+    "family": "pick3",
+    "session": "morning",
+    "hour": 11,
+    "minute": 12,
+    "magayo": "us_tx_pick3_morning"
+   },
+   {
+    "id": "d4-mor",
+    "family": "pick4",
+    "session": "morning",
+    "hour": 11,
+    "minute": 12,
+    "magayo": "us_tx_daily4_morning"
+   },
+   {
+    "id": "p3-eve",
+    "family": "pick3",
+    "session": "evening",
+    "hour": 19,
+    "minute": 59,
+    "magayo": "us_tx_pick3_evening"
+   },
+   {
+    "id": "d4-eve",
+    "family": "pick4",
+    "session": "evening",
+    "hour": 19,
+    "minute": 59,
+    "magayo": "us_tx_daily4_evening"
+   },
+   {
+    "id": "p3-nit",
+    "family": "pick3",
+    "session": "night",
+    "hour": 23,
+    "minute": 12,
+    "magayo": "us_tx_pick3_night"
+   },
+   {
+    "id": "d4-nit",
+    "family": "pick4",
+    "session": "night",
+    "hour": 23,
+    "minute": 12,
+    "magayo": "us_tx_daily4_night"
+   }
+  ]
+ }
+}
