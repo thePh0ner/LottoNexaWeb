@@ -133,7 +133,7 @@
   }
   .gempty{color:var(--mist);font-size:11.5px;font-style:italic;padding:6px 0;}
 
-  /* ---------- Play free (play credits, no cash value) ---------- */
+  /* ---------- shared card styles (VIP / Credits) ---------- */
   .tabs-section{scroll-margin-top:60px;}
   .free-pill{
     font-family:'Public Sans',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
@@ -392,7 +392,7 @@
     <div class="top-right">
       <div class="clock" id="clock">--:--:--</div>
       <div class="sync"><span id="syncDot"></span><span id="syncText">Connecting…</span></div>
-      <button class="btn" id="userChip">Log in · Play free</button>
+      <button class="btn" id="userChip">💳 Credits</button>
       <button class="btn" id="refreshBtn"><span class="spin">⟳</span> Refresh</button>
     </div>
   </div>
@@ -408,51 +408,18 @@
 
 <section class="about-section">
   <details class="about">
-    <summary>About this data — what's live, what's sample, and how to go fully live</summary>
+    <summary>About this data</summary>
     <div class="about-body">
-      <p><b>New York (already live, no setup):</b> Numbers and Win 4, Midday and Evening, pull directly from
-      New York State's public open-data portal (<code>data.ny.gov</code>), published by the NY State Gaming
-      Commission and refreshed after each certified drawing. No key needed.</p>
-      <p><b>Florida, Georgia, Tennessee, New Jersey, Texas:</b> none of these publish a free, public,
-      no-key API, so there's no way to show real numbers for them without connecting a data source. This page
-      is wired to fetch real draws for all of them the moment you add a <b>magayo Lottery Data API key</b>
-      (magayo.com offers a free tier) — every game listed above maps to a confirmed magayo game code, so no
-      guessing is involved. Paste your key below and hit Save.</p>
-      <p><b>Past results by date:</b> each state panel has a date picker and quick-pick chips for the last
-      7 days. For NY this queries the same open-data feed for that specific day. For the other states it
-      passes your chosen date to magayo (or your custom endpoint) as a specific historical draw lookup. If no
-      live source is connected, history mode shows "No data" rather than random placeholder digits — a made-up
-      number for a specific claimed date would be misleading in a way that a generic "sample" isn't.</p>
-      <p><b>Play free (login + picks):</b> sign up, get 1,000 play credits, pick digits for an upcoming draw and
-      get scored automatically against the real result once it's published. Credits have no cash value. This is a
-      <b>prototype</b>: accounts, passwords (salted and hashed in your browser) and picks are stored only in this
-      browser on this device, so they can be cleared with your site data, can't be shared across devices, and the
-      leaderboard only lists accounts created on this device. A real multi-user version needs a server with proper
-      authentication and a database. Picks only settle when a real result source is connected for that state
-      (NY works out of the box; the others need a magayo key or endpoint below) — they are never scored against
-      sample digits.</p>
-      <div class="keybox">
-        <div class="provider-row"><label>magayo API key</label><input id="magayoKey" placeholder="e.g. hXJDjsp8I6RY"></div>
-        <button class="btn" id="saveKey">Save &amp; reload data</button>
-      </div>
-      <p style="margin-top:10px;"><b>Two things worth knowing before you rely on this:</b> (1) magayo's API
-      is a simple keyed endpoint — it may not send the CORS header browsers require for a page to call it
-      directly. If your key doesn't produce live results after saving, that's why; the fix is a tiny server-side
-      proxy (a few lines on any free serverless function) that forwards the request and adds the header, rather
-      than calling magayo straight from this page. (2) Putting an API key directly in a client-side page like
-      this means anyone who views the page source can see it — fine for personal use, not for a public
-      production site.</p>
-      <h4>Or bring your own backend</h4>
-      <p>If you'd rather run your own scraper/parser of the official state sites, paste its JSON endpoint per
-      state instead — if set, it's tried before magayo. Expected shape per game:
-      <code>{"draw_date":"2026-07-19","digits":[4,1,9]}</code></p>
-      <div class="provider-grid">
-        <div class="provider-row"><label>Florida endpoint</label><input id="endpointFL" placeholder="https://…"></div>
-        <div class="provider-row"><label>Georgia endpoint</label><input id="endpointGA" placeholder="https://…"></div>
-        <div class="provider-row"><label>Tennessee endpoint</label><input id="endpointTN" placeholder="https://…"></div>
-        <div class="provider-row"><label>New Jersey endpoint</label><input id="endpointNJ" placeholder="https://…"></div>
-        <div class="provider-row"><label>Texas endpoint</label><input id="endpointTX" placeholder="https://…"></div>
-      </div>
+      <p><b>Where results come from:</b> New York's Numbers and Win 4 are read from New York State's public open-data portal
+      (<code>data.ny.gov</code>). Results for Florida, Georgia, Tennessee, New Jersey and Texas are collected by the LottoNexa
+      server from a licensed lottery-data provider shortly after each draw.</p>
+      <p><b>Timing:</b> a result appears only after it has been published. Until then the game shows a dash or "No result yet" &mdash;
+      we never show made-up numbers. Always confirm important results with your state lottery.</p>
+      <p><b>Past results by date:</b> each state panel has a date picker and quick-pick chips for the last 7 days. If a day has no
+      stored result you will see "No data".</p>
+      <p><b>VIP &amp; Credits:</b> VIP includes the Pick Analyzer, the Daily Top Picks board and picks posted by the team. Credits unlock
+      VIP access. Rankings are statistical summaries of past draws &mdash; they are <b>not predictions</b> and do not improve your odds.
+      Draws are random. Play responsibly &mdash; problem gambling help: 1-800-GAMBLER.</p>
     </div>
   </details>
 </section>
@@ -462,8 +429,7 @@
     <div>Always verify winning numbers against your state lottery's official records before claiming a prize.
       Draw times shown are approximate — confirm exact cutoff times on the official site. Numbers here are
       informational only and may not reflect the most recent drawing. LottoNexa is not affiliated with any state
-      lottery and does not sell tickets or accept wagers. The Play tab uses free play credits with no cash value
-      and cannot be redeemed for anything.</div>
+      lottery and does not sell tickets or accept wagers. Credits buy access to VIP information and statistics only; they have no cash value and cannot be redeemed for anything.</div>
     <div class="helpline">Problem gambling help: <b>1-800-GAMBLER</b> (call/text) — available in all six states.</div>
   </div>
 </footer>
@@ -1231,8 +1197,8 @@
       if(t && t.scrollIntoView) t.scrollIntoView({behavior:'smooth', block:'start'});
     },
     isActive: code => activeState === code,
-    getUser: ()=>{ const u=me(); return u?{name:u.name}:null; },
-    isAdmin: ()=>{ const u=me(); if(!u) return false; const all=Object.keys(DB.users).map(k=>DB.users[k]).sort((a,b)=>(a.created||0)-(b.created||0)); return !!all.length && all[0].name===u.name; }
+    getUser: ()=>null,
+    isAdmin: ()=>false
   };
   const nyCache = {};     // dateKey ('latest' or 'YYYY-MM-DD') -> row data
   const magayoCache = {}; // "code_dateKey" -> {data, fetchedAt}
@@ -1331,8 +1297,8 @@
       return `<button class="tab${code===activeState?' active':''}" data-state="${code}">
         <span class="flag" style="background:${s.color}"></span>${code}
       </button>`;
-    }).join('') + `<button class="tab play-tab${activeState==='PLAY'?' active':''}" data-state="PLAY"><span class="flag" style="background:var(--brass)"></span>🎯 Play free</button>`
-      + Object.keys(PLUGIN_TABS).map(code=>`<button class="tab plugin-tab${activeState===code?' active':''}" data-state="${code}"><span class="flag" style="background:var(--brass)"></span>${PLUGIN_TABS[code].label}</button>`).join('');
+    }).join('')
+      + Object.keys(PLUGIN_TABS).filter(code=>!PLUGIN_TABS[code].hidden).map(code=>`<button class="tab plugin-tab${(activeState===code||(PLUGIN_TABS[activeState]&&PLUGIN_TABS[activeState].parent===code))?' active':''}" data-state="${code}"><span class="flag" style="background:var(--brass)"></span>${PLUGIN_TABS[code].label}</button>`).join('');
     tabs.querySelectorAll('.tab').forEach(btn=>{
       btn.addEventListener('click', ()=>{ activeState = btn.dataset.state; renderTabs(); renderStatePanel(); });
     });
@@ -1348,8 +1314,15 @@
   }
 
   async function renderStatePanel(){
-    if(activeState==='PLAY'){ renderPlayPanel(); return; }
-    if(PLUGIN_TABS[activeState]){ PLUGIN_TABS[activeState].render(document.getElementById('statePanel')); return; }
+    if(PLUGIN_TABS[activeState]){
+      const def = PLUGIN_TABS[activeState], host = document.getElementById('statePanel');
+      if(def.parent){   // a sub-page (e.g. Pick Analyzer lives inside VIP): give it a way back
+        host.innerHTML = '<div class="back-row"><button class="linkbtn" id="backToParent">← Back to '+(PLUGIN_TABS[def.parent]?PLUGIN_TABS[def.parent].label:'VIP')+'</button></div><div id="subPanel"></div>';
+        document.getElementById('backToParent').addEventListener('click', ()=>{ activeState = def.parent; renderTabs(); renderStatePanel(); });
+        def.render(document.getElementById('subPanel')); return;
+      }
+      def.render(host); return;
+    }
     const s = STATES[activeState];
     const games = GAMES[activeState];
     const panel = document.getElementById('statePanel');
@@ -1459,7 +1432,7 @@
           <div><div class="gname">${g.name}</div></div>
           <div class="badge sample">No data</div>
         </div>
-        <div class="gempty">${notFound ? 'No draw found for '+viewDate : endpointAnswered ? 'No result stored yet for this draw — it appears after the draw is announced.' : 'Connect a magayo key or endpoint above to view history for '+s.name+'.'}</div>
+        <div class="gempty">${notFound ? 'No draw found for '+viewDate : endpointAnswered ? 'No result stored yet for this draw — it appears after the draw is announced.' : 'Results for this game are not available yet.'+s.name+'.'}</div>
       `;
       return;
     }
@@ -1475,7 +1448,6 @@
       <div class="gdigits">${digits.map((d,i)=>digitHTML(d,i)).join('')}</div>
       <div class="gfoot">
         ${viewDate ? '<span>Historical result</span>' : '<span>Next draw in <b class="cd-val">…</b></span>'}
-        ${viewDate ? '' : `<button class="linkbtn" data-play="${stateCode}:${g.id}">Play free ▸</button>`}
       </div>
     `;
     if(!viewDate){
@@ -1511,440 +1483,13 @@
     btn.classList.add('loading');
     for(const k in nyCache) delete nyCache[k];
     for(const k in magayoCache) delete magayoCache[k];
-    // On the Play tab only refresh the lists, so a half-typed pick isn't wiped by the 60s poll.
-    if(activeState==='PLAY'){ renderPlayLists(); }
-    else if(PLUGIN_TABS[activeState]){ /* plugin panels manage their own refresh; don't wipe them on the 60s poll */ }
+    if(PLUGIN_TABS[activeState]){ /* plugin panels manage their own refresh; don't wipe them on the 60s poll */ }
     else { await renderStatePanel(); }
-    await settlePicks();
     tick();
     btn.classList.remove('loading');
   }
 
-  // =====================================================================
-  // PLAY FREE — play-credit prediction game (PROTOTYPE: everything lives in this browser)
-  // Credits have no cash value. Picks are only ever scored against REAL published results.
-  // =====================================================================
-  const DB_KEY = 'drawboard_play_v1';
-  const START_CREDITS = 1000, STAKE_MIN = 1, STAKE_MAX = 100, MAX_PENDING = 20;
-  const LOCK_MS = 10*60*1000;        // picks close 10 min before the draw
-  const SETTLE_WAIT_MS = 5*60*1000;  // wait a few minutes after the draw for the result to be published
-  // Multiplier on stake, by number of digits correct in the exact position.
-  const PAYOUT = { 3:{3:500, 2:15}, 4:{4:5000, 3:100, 2:2} };
-
-  const byId = id => document.getElementById(id);
-  function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function fmt(n){ return Number(n).toLocaleString('en-US'); }
-
-  function loadDB(){
-    try{
-      const raw = localStorage.getItem(DB_KEY);
-      if(raw){ const d = JSON.parse(raw); if(d && d.users) return d; }
-    }catch(e){ /* storage blocked or corrupt: start fresh in memory */ }
-    return { users:{}, session:null };
-  }
-  let DB = loadDB();
-  function saveDB(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }catch(e){ /* in-memory only */ } }
-  function me(){ return DB.session && DB.users[DB.session] ? DB.users[DB.session] : null; }
-
-  let playSelected = 'NY:num-mid';
-  let authMode = 'login';
-  let playFlash = null;
-  let settling = false;
-  const lastTry = {}; // pick id -> last settle attempt (throttles non-NY lookups to protect API quotas)
-
-  // ----- password hashing (PBKDF2 where available) -----
-  function bufToHex(buf){ return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
-  function randomSalt(){
-    const a = new Uint8Array(16);
-    if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
-    else for(let i=0;i<16;i++) a[i] = Math.floor(Math.random()*256);
-    return bufToHex(a);
-  }
-  async function hashPassword(pw, saltHex){
-    if(window.crypto && crypto.subtle){
-      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-      const salt = new Uint8Array(saltHex.match(/.{2}/g).map(h=>parseInt(h,16)));
-      const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, key, 256);
-      return 'p1:'+bufToHex(bits);
-    }
-    // Fallback for browsers without WebCrypto: simple non-cryptographic hash (prototype only).
-    let h = 2166136261; const s = saltHex+pw;
-    for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return 'f1:'+(h>>>0).toString(16);
-  }
-
-  // ----- accounts -----
-  async function signUp(name, pw, is18){
-    name = (name||'').trim();
-    if(!/^[A-Za-z0-9_]{3,16}$/.test(name)) return 'Username must be 3–16 letters, numbers or underscores.';
-    if((pw||'').length < 6) return 'Password must be at least 6 characters.';
-    if(!is18) return 'Please confirm you are 18 or older.';
-    const key = name.toLowerCase();
-    if(DB.users[key]) return 'That username is already taken on this device.';
-    const salt = randomSalt();
-    DB.users[key] = { name, salt, hash: await hashPassword(pw, salt), credits: START_CREDITS, lastRefill:null, picks:[], created:Date.now() };
-    DB.session = key; saveDB();
-    return null;
-  }
-  async function logIn(name, pw){
-    const u = DB.users[(name||'').trim().toLowerCase()];
-    if(!u || await hashPassword(pw||'', u.salt) !== u.hash) return 'Incorrect username or password.';
-    DB.session = (name||'').trim().toLowerCase(); saveDB();
-    return null;
-  }
-  function logOut(){ DB.session = null; saveDB(); }
-  function claimTopUp(){
-    const u = me(); if(!u) return 'Log in first.';
-    const today = new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-    if(u.credits >= 10) return 'Top-ups are available when you have fewer than 10 credits.';
-    if(u.lastRefill === today) return 'Already topped up today — come back tomorrow.';
-    u.credits += 100; u.lastRefill = today; saveDB();
-    return null;
-  }
-
-  // ----- games & draw timing -----
-  function findGame(gameKey){
-    const [code, id] = String(gameKey).split(':');
-    const g = (GAMES[code]||[]).find(x=>x.id===id);
-    return g ? { code, g, s:STATES[code] } : null;
-  }
-  function nextDrawInfo(g, s){
-    const fakeNow = zoneNow(s.tz);
-    const offset = fakeNow.getTime() - Date.now();
-    for(let d=0; d<3; d++){
-      const cand = new Date(fakeNow);
-      cand.setDate(cand.getDate()+d);
-      cand.setHours(g.hour, g.minute, 0, 0);
-      const ts = cand.getTime() - offset;
-      if(ts - Date.now() >= LOCK_MS){
-        const dateKey = cand.getFullYear()+'-'+String(cand.getMonth()+1).padStart(2,'0')+'-'+String(cand.getDate()).padStart(2,'0');
-        return { ts, dateKey };
-      }
-    }
-    return null;
-  }
-  function hasResultSource(code, g){
-    return code==='NY' || !!customEndpoints[code] || !!(magayoKey && g.magayo);
-  }
-
-  // ----- picks -----
-  function placePick(gameKey, digits, stake){
-    const u = me(); if(!u) return 'Log in first.';
-    const info = findGame(gameKey); if(!info) return 'Choose a game.';
-    const { code, g, s } = info;
-    if(digits.length !== g.digits || digits.some(d=>!Number.isInteger(d) || d<0 || d>9)) return `Enter all ${g.digits} digits (0–9).`;
-    stake = Math.floor(Number(stake));
-    if(!(stake>=STAKE_MIN && stake<=STAKE_MAX)) return `Stake must be between ${STAKE_MIN} and ${STAKE_MAX} credits.`;
-    if(stake > u.credits) return 'Not enough credits for that stake.';
-    if(u.picks.filter(p=>p.status==='pending').length >= MAX_PENDING) return `You can have up to ${MAX_PENDING} open picks at a time.`;
-    const nd = nextDrawInfo(g, s); if(!nd) return 'Could not work out the next draw — try again.';
-    u.credits -= stake;
-    u.picks.unshift({
-      id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-      gameKey, label: `${code} ${g.name} ${g.slot}`, digits, stake,
-      dateKey: nd.dateKey, drawTs: nd.ts, status:'pending', created: Date.now()
-    });
-    saveDB();
-    return null;
-  }
-
-  // Look up the REAL result for one game on one date. Returns an array of digits, or null if not published yet.
-  async function fetchResultFor(code, g, dateKey){
-    if(code==='NY'){
-      const row = await fetchNYDaily(dateKey);
-      return toDigits(row[g.ny], g.digits);
-    }
-    if(customEndpoints[code]){
-      const sep = customEndpoints[code].includes('?') ? '&' : '?';
-      const res = await fetch(customEndpoints[code] + sep + 'game=' + g.id + '&date=' + dateKey);
-      const json = await res.json();
-      if(json.draw_date && String(json.draw_date).slice(0,10) !== dateKey) return null;
-      return Array.isArray(json.digits) && json.digits.length >= g.digits ? json.digits.slice(0,g.digits).map(Number) : null;
-    }
-    if(magayoKey && g.magayo){
-      const data = await fetchMagayo(g.magayo, dateKey);
-      if(data.date && String(data.date).slice(0,10) !== dateKey) return null; // never score against a different day's draw
-      return data.digits.length >= g.digits ? data.digits.slice(0,g.digits) : null;
-    }
-    return null;
-  }
-
-  async function settlePicks(){
-    const u = me(); if(!u || settling) return;
-    settling = true;
-    try{
-      let changed = false;
-      for(const p of u.picks){
-        if(p.status !== 'pending') continue;
-        if(Date.now() < p.drawTs + SETTLE_WAIT_MS) continue;
-        const info = findGame(p.gameKey); if(!info) continue;
-        const { code, g } = info;
-        if(code !== 'NY'){
-          if(lastTry[p.id] && Date.now()-lastTry[p.id] < 5*60*1000) continue;
-          lastTry[p.id] = Date.now();
-        }
-        let result = null;
-        try{ result = await fetchResultFor(code, g, p.dateKey); }catch(e){ result = null; }
-        if(!result) continue;
-        let matches = 0;
-        p.digits.forEach((d,i)=>{ if(d === result[i]) matches++; });
-        const mult = (PAYOUT[g.digits]||{})[matches] || 0;
-        p.result = result; p.matches = matches; p.payout = p.stake * mult; p.status = 'settled';
-        u.credits += p.payout; changed = true;
-      }
-      if(changed) saveDB();
-    } finally { settling = false; }
-    renderUserChip();
-    if(activeState==='PLAY') renderPlayLists();
-  }
-
-  // ----- rendering -----
-  function renderUserChip(){
-    const u = me();
-    byId('userChip').textContent = u ? `◉ ${u.name} · ${fmt(u.credits)} cr` : 'Log in · Play free';
-  }
-  function showMsg(id, text, type){
-    const el = byId(id); if(!el) return;
-    el.textContent = text; el.className = 'form-msg ' + (type||'');
-  }
-
-  function renderPlayPanel(){
-    byId('statePanel').innerHTML = `
-      <div class="state-head">
-        <div>
-          <div class="state-title">Play free <span class="free-pill">play credits · no cash value</span></div>
-          <div class="state-meta">Predict the digits for an upcoming draw and get scored against the real result shown on this site.</div>
-        </div>
-      </div>
-      <div class="play-notice"><b>Just for fun.</b> Credits are free, can't be bought, cashed out or redeemed, and this isn't affiliated with any
-        state lottery. Prototype note: accounts live only in this browser on this device — don't reuse a real password.</div>
-      <div id="playBody"></div>`;
-    renderPlayBody();
-  }
-
-  function renderPlayBody(){
-    const body = byId('playBody'); if(!body) return;
-    const u = me();
-    body.innerHTML = (u ? makePickHTML(u) : authHTML()) + `<div class="play-lists" id="playLists"></div>`;
-    wirePlay();
-    renderPlayLists();
-  }
-
-  function authHTML(){
-    const signup = authMode==='signup';
-    return `
-      <div class="play-card auth-wrap">
-        <div class="seg">
-          <button type="button" class="seg-btn${signup?'':' active'}" data-mode="login">Log in</button>
-          <button type="button" class="seg-btn${signup?' active':''}" data-mode="signup">Sign up</button>
-        </div>
-        <form id="authForm">
-          <label for="auUser">Username</label>
-          <input type="text" id="auUser" autocomplete="username" maxlength="16" spellcheck="false">
-          <label for="auPass">Password</label>
-          <input type="password" id="auPass" autocomplete="${signup?'new-password':'current-password'}">
-          ${signup ? `<label class="check"><input type="checkbox" id="auAge"> I'm 18 or older and I understand credits have no cash value.</label>` : ''}
-          <div class="form-msg" id="authMsg"></div>
-          <button class="btn btn-primary" type="submit">${signup ? 'Create account · get '+fmt(START_CREDITS)+' credits' : 'Log in'}</button>
-        </form>
-      </div>`;
-  }
-
-  function gameOptionsHTML(){
-    return Object.keys(STATES).map(code=>
-      `<optgroup label="${esc(STATES[code].name)}">` + GAMES[code].map(g=>{
-        const key = code+':'+g.id;
-        return `<option value="${key}"${key===playSelected?' selected':''}>${esc(g.name)} · ${esc(g.slot)}</option>`;
-      }).join('') + `</optgroup>`
-    ).join('');
-  }
-
-  function makePickHTML(u){
-    return `
-      <div class="play-grid">
-        <div class="play-card">
-          <div class="card-title">Make a pick</div>
-          <form id="pickForm" autocomplete="off">
-            <label for="pkGame">Game &amp; draw</label>
-            <select id="pkGame">${gameOptionsHTML()}</select>
-            <div class="pk-next" id="pkNext"></div>
-            <label>Your digits</label>
-            <div class="pk-digits" id="pkDigits"></div>
-            <div class="pk-row">
-              <div><label for="pkStake">Stake (play credits)</label>
-                <input type="number" id="pkStake" min="${STAKE_MIN}" max="${STAKE_MAX}" value="10"></div>
-              <button type="button" class="btn" id="pkRandom">🎲 Quick pick</button>
-            </div>
-            <div class="pk-payout" id="pkPayout"></div>
-            <div class="form-msg" id="pkMsg"></div>
-            <button class="btn btn-primary" type="submit">Lock in pick</button>
-          </form>
-        </div>
-        <div class="play-card">
-          <div class="acct-name">◉ ${esc(u.name)}</div>
-          <div class="acct-credits"><span id="acctCredits"></span> <small>credits</small></div>
-          <div class="acct-stats" id="acctStats"></div>
-          <div class="acct-actions">
-            <button class="btn" type="button" id="topUpBtn">Daily top-up</button>
-            <button class="btn" type="button" id="logoutBtn">Log out</button>
-          </div>
-          <div class="form-msg" id="acctMsg"></div>
-        </div>
-      </div>`;
-  }
-
-  function buildDigitInputs(){
-    const info = findGame(playSelected), box = byId('pkDigits');
-    if(!info || !box) return;
-    box.innerHTML = Array.from({length:info.g.digits}).map((_,i)=>
-      `<input class="pk-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}">`).join('');
-    const inputs = Array.from(box.querySelectorAll('.pk-digit'));
-    inputs.forEach((inp,i)=>{
-      inp.addEventListener('input', ()=>{
-        inp.value = inp.value.replace(/\D/g,'').slice(-1);
-        if(inp.value && inputs[i+1]) inputs[i+1].focus();
-      });
-      inp.addEventListener('keydown', e=>{ if(e.key==='Backspace' && !inp.value && inputs[i-1]) inputs[i-1].focus(); });
-      inp.addEventListener('focus', ()=>inp.select());
-    });
-  }
-
-  function updatePickInfo(){
-    const info = findGame(playSelected);
-    if(!info || !byId('pkNext')) return;
-    const { code, g, s } = info;
-    const nd = nextDrawInfo(g, s);
-    const when = nd ? new Date(nd.ts).toLocaleString('en-US',{timeZone:s.tz, weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) + ' ' + s.tzLabel : '—';
-    byId('pkNext').innerHTML = `Scored against the <b>${esc(when)}</b> draw (approx. time); picks close 10 minutes before.` +
-      (hasResultSource(code, g) ? '' : ` <span class="pk-warn">No results source is connected for ${esc(s.name)} yet, so this pick won't settle until you add one (see "About this data").</span>`);
-    const table = PAYOUT[g.digits];
-    byId('pkPayout').textContent = 'Payout × stake, by digits correct in the exact position: ' +
-      Object.keys(table).sort((a,b)=>b-a).map(k=>`${k} → ${fmt(table[k])}×`).join(' · ');
-  }
-
-  function wirePlay(){
-    // logged out
-    document.querySelectorAll('.seg-btn').forEach(b=>b.addEventListener('click', ()=>{ authMode = b.dataset.mode; renderPlayBody(); }));
-    const af = byId('authForm');
-    if(af) af.addEventListener('submit', async e=>{
-      e.preventDefault();
-      const user = byId('auUser').value, pass = byId('auPass').value;
-      const err = authMode==='signup' ? await signUp(user, pass, byId('auAge').checked) : await logIn(user, pass);
-      if(err){ showMsg('authMsg', err, 'err'); return; }
-      renderUserChip();
-      renderPlayBody();
-      settlePicks();
-    });
-    // logged in
-    const sel = byId('pkGame');
-    if(sel){
-      const onGame = ()=>{ playSelected = sel.value; buildDigitInputs(); updatePickInfo(); };
-      sel.addEventListener('change', onGame);
-      onGame();
-      byId('pkRandom').addEventListener('click', ()=>{
-        document.querySelectorAll('.pk-digit').forEach(i=>{ i.value = Math.floor(Math.random()*10); });
-      });
-      byId('pickForm').addEventListener('submit', e=>{
-        e.preventDefault();
-        const digits = Array.from(document.querySelectorAll('.pk-digit')).map(i=> i.value==='' ? NaN : Number(i.value));
-        const err = placePick(playSelected, digits, byId('pkStake').value);
-        if(err){ showMsg('pkMsg', err, 'err'); return; }
-        playFlash = 'Pick locked in — it will be scored automatically after the draw.';
-        renderUserChip();
-        renderPlayBody();
-      });
-      byId('topUpBtn').addEventListener('click', ()=>{
-        const err = claimTopUp();
-        if(err){ showMsg('acctMsg', err, 'err'); return; }
-        renderUserChip(); renderPlayLists(); showMsg('acctMsg', '+100 credits added.', 'ok');
-      });
-      byId('logoutBtn').addEventListener('click', ()=>{ logOut(); renderUserChip(); renderPlayBody(); });
-      if(playFlash){ showMsg('pkMsg', playFlash, 'ok'); playFlash = null; }
-    }
-  }
-
-  function historyHTML(u){
-    let inner;
-    if(!u) inner = `<div class="gempty">Log in or sign up to make picks and track your history.</div>`;
-    else if(!u.picks.length) inner = `<div class="gempty">No picks yet — make your first one above.</div>`;
-    else inner = u.picks.slice(0,30).map((p,idx)=>{
-      const hits = p.status==='settled' ? p.digits.map((d,i)=>d===p.result[i]) : [];
-      const mine = p.digits.map((d,i)=>`<span class="mini${hits[i]?' hit':''}">${d}</span>`).join('');
-      let right;
-      if(p.status==='pending'){
-        right = `<span class="pill pending">Pending</span>`;
-      } else {
-        const net = p.payout - p.stake;
-        right = `<span class="mini-row" title="Actual result">${p.result.map(d=>`<span class="mini res">${d}</span>`).join('')}</span>` +
-                `<span class="pill ${p.payout>0?'win':'loss'}">${p.payout>0 ? '+'+fmt(net) : '−'+fmt(p.stake)}</span>`;
-      }
-      return `<div class="hrow${idx===0?' first':''}">
-        <div class="h-main"><div class="h-label">${esc(p.label)}</div><div class="h-sub">Draw ${esc(p.dateKey)} · stake ${fmt(p.stake)}</div></div>
-        <span class="mini-row" title="Your pick">${mine}</span>${right}
-      </div>`;
-    }).join('');
-    return `<div class="play-card"><div class="card-title">Your picks</div>${inner}</div>`;
-  }
-
-  function leaderboardHTML(){
-    const rows = Object.keys(DB.users).map(k=>{
-      const x = DB.users[k], settled = x.picks.filter(p=>p.status==='settled');
-      return { key:k, name:x.name, credits:x.credits, wins:settled.filter(p=>p.payout>0).length, settled:settled.length };
-    }).sort((a,b)=>b.credits-a.credits).slice(0,10);
-    const inner = rows.length ? rows.map((r,i)=>`
-      <div class="lb-row${i===0?' first':''}${r.key===DB.session?' me':''}">
-        <span>${i+1}</span><span>${esc(r.name)} <span class="h-sub">${r.wins}/${r.settled} won</span></span><span class="lb-credits">${fmt(r.credits)}</span>
-      </div>`).join('') : `<div class="gempty">No players yet.</div>`;
-    return `<div class="play-card"><div class="card-title">Leaderboard</div>
-      <div class="h-sub" style="margin-bottom:6px;">Accounts on this device only</div>${inner}</div>`;
-  }
-
-  // Refreshes everything that changes without user input (balance, stats, history, leaderboard) — never touches the form.
-  function renderPlayLists(){
-    const u = me();
-    const c = byId('acctCredits');
-    if(c && u){
-      c.textContent = fmt(u.credits);
-      const settled = u.picks.filter(p=>p.status==='settled');
-      const wins = settled.filter(p=>p.payout>0).length;
-      const net = settled.reduce((a,p)=>a+p.payout-p.stake, 0);
-      byId('acctStats').innerHTML =
-        `<div class="stat"><b>${settled.length}</b><span>settled</span></div>` +
-        `<div class="stat"><b>${wins}</b><span>wins</span></div>` +
-        `<div class="stat"><b>${net>0?'+':''}${fmt(net)}</b><span>net credits</span></div>`;
-    }
-    if(byId('pkNext')) updatePickInfo();
-    const box = byId('playLists');
-    if(box) box.innerHTML = historyHTML(u) + leaderboardHTML();
-  }
-
-  function goToPlay(){
-    activeState = 'PLAY'; renderTabs(); renderStatePanel();
-    const t = document.querySelector('.tabs-section');
-    if(t && t.scrollIntoView) t.scrollIntoView({behavior:'smooth', block:'start'});
-  }
-  document.addEventListener('click', e=>{
-    const t = e.target.closest ? e.target.closest('[data-play]') : null;
-    if(!t) return;
-    if(findGame(t.dataset.play)) playSelected = t.dataset.play;
-    goToPlay();
-  });
-  byId('userChip').addEventListener('click', goToPlay);
-  renderUserChip();
-
   document.getElementById('refreshBtn').addEventListener('click', fullRefresh);
-  document.getElementById('saveKey').addEventListener('click', ()=>{
-    magayoKey = document.getElementById('magayoKey').value.trim();
-    fullRefresh();
-  });
-  document.querySelectorAll('#endpointFL,#endpointGA,#endpointTN,#endpointNJ,#endpointTX').forEach(inp=>{
-    inp.addEventListener('change', ()=>{
-      const code = inp.id.replace('endpoint','');
-      customEndpoints[code] = inp.value.trim();
-      renderStatePanel();
-    });
-  });
-
   renderTabs();
   fullRefresh();
   setInterval(fullRefresh, 60000); // poll every 60s for near-real-time updates
@@ -1963,8 +1508,8 @@
 const H = window.DrawBoardHost; if(!H) return;
 const VIP_CONFIG = {
   apiBase: '',          // e.g. 'https://api.yoursite.com' — the LottoNexa API (drawboard-app/server). Empty = VIP not enabled on this site.
-  freeAccess: true,     // VIP is free for now: everyone gets VIP features. Set to false to require a paid, server-verified subscription.
-  checkoutUrl: ''       // your hosted checkout link; "{uid}" is replaced with the visitor's id, e.g. 'https://pay.example.com/vip?app_user_id={uid}'
+  freeAccess: false,    // false = VIP needs a credit pass (server-verified). The server's FREE_VIP=1 setting can still open VIP to everyone.
+  checkoutUrl: ''       // unused: credit packs and their Stripe links come from the server (CREDIT_PACKS)
 };
 const CODE = 'VIP', UID_KEY = 'drawboard_vip_uid';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1976,11 +1521,11 @@ const configured = () => !!VIP_CONFIG.apiBase;
 const base = () => VIP_CONFIG.apiBase.replace(/\/$/, '');
 const today = () => H.zoneDateKey('America/New_York', 0);
 
-let vip = false, checkedAt = 0, checking = null, lastError = null, picks = [], summary = null, panelEl = null, tab = 'board', copied = null;
+let acct = null, msg = '', passHours = 24, vip = false, checkedAt = 0, checking = null, lastError = null, picks = [], summary = null, panelEl = null, tab = 'board', copied = null;
 
-async function api(path, withUser){
+async function api(path, withUser, method){
   const headers = {}; if(withUser){ const id = uid(); if(id) headers['X-App-User-Id'] = id; }
-  const r = await fetch(base() + path, { headers });
+  const r = await fetch(base() + path, { headers, method: method || 'GET' });
   const j = await r.json().catch(() => ({}));
   if(!r.ok){ const e = new Error(j.error || 'HTTP ' + r.status); e.status = r.status; throw e; }
   return j;
@@ -1999,8 +1544,54 @@ window.DrawBoardVip = { configured, check: () => check(false), isVip: () => vip,
 // With a server configured, other states' live results come from it (the server calls magayo; no key or CORS issue in the browser).
 if(configured()){
   const eps = H.getEndpoints && H.getEndpoints();
-  ['FL','GA','TN','NJ','TX'].forEach(c => { if(eps && !eps[c]){ eps[c] = base() + '/v1/site/' + c; const i = document.getElementById('endpoint' + c); if(i) i.value = eps[c]; } });
+  ['FL','GA','TN','NJ','TX'].forEach(c => { if(eps && !eps[c]){ eps[c] = base() + '/v1/site/' + c; } });
 }
+
+async function loadAcct(){ if(!configured()) return; try{ acct = await api('/v1/credits', true); }catch(e){ /* leave as is */ } }
+async function unlock(){
+  msg = '';
+  try{ await api('/v1/vip/unlock', true, 'POST'); await check(true); await loadAcct(); }
+  catch(e){ msg = e.status === 402 ? 'You need at least 1 credit. Buy credits first.' : e.message; await loadAcct(); }
+  render(); if(credEl) drawCredits();
+}
+let credEl = null, packs = null;
+async function drawCredits(){
+  if(!credEl) return;
+  if(!configured()){ credEl.innerHTML = '<div class="an-note warn"><b>Credits are not enabled on this site yet.</b></div>'; return; }
+  if(!packs){ try{ const j = await api('/v1/credits/packs', false); packs = j.packs || []; passHours = j.passHours || 24; }catch(e){ packs = []; } }
+  await loadAcct(); const id = uid();
+  let h = '<div class="state-head"><div><div class="state-title">Credits</div><div class="state-meta">Buy credits, then spend 1 credit for '+passHours+' hours of VIP (Pick Analyzer, Daily Top Picks, posted picks).</div></div></div>' +
+    '<div class="an-disclaimer">Credits give access to information and statistics. They have no cash value and cannot be withdrawn. Rankings are <b>not predictions</b> and do not improve your odds. Draws are random. Problem gambling help: 1-800-GAMBLER.</div>';
+  h += '<div class="play-card"><div class="card-title">Your balance: <b>'+(acct ? acct.balance : '—')+'</b> credit'+(acct && acct.balance===1?'':'s')+'</div>' +
+    (acct && acct.free ? '<p class="an-sub">VIP is currently free for everyone.</p>' : acct && acct.vipUntil ? '<p class="an-sub">VIP pass active until '+esc(new Date(acct.vipUntil).toLocaleString())+'.</p>' : '<p class="an-sub">No active VIP pass.</p>') +
+    '<button class="btn btn-primary" data-cr="unlock">Unlock VIP · 1 credit</button> <button class="btn" data-cr="refresh">I paid — refresh my balance</button>' + (msg ? '<div class="an-note warn" style="margin-top:8px">'+esc(msg)+'</div>' : '') + '</div>';
+  h += '<div class="play-card"><div class="card-title">Buy credits</div>';
+  if(!packs.length) h += '<div class="an-note warn">Credit packs are not available yet.</div>';
+  packs.forEach(p => {
+    const url = p.url + (p.url.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(id || '');
+    h += '<div class="mini-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.12))"><span><b>'+esc(p.label)+'</b> · $'+(p.amount_cents/100).toFixed(2)+'</span><a class="btn btn-primary" href="'+esc(url)+'" target="_blank" rel="noopener">Buy</a></div>';
+  });
+  h += '<p class="an-sub">After paying, come back and tap “I paid — refresh my balance”. Payments are handled by Stripe; we never see your card.</p></div>';
+  h += '<div class="play-card"><div class="card-title">Your account ID</div><p class="an-sub">Credits belong to this browser. Save this ID to use your credits on another device or after clearing your browser data. <b>Keep it private — anyone with it can spend your credits.</b></p>' +
+    '<code style="word-break:break-all">'+esc(id || 'unavailable (browser storage is blocked)')+'</code><div style="margin-top:8px"><input id="crRestore" placeholder="Paste an account ID to restore" style="width:70%"> <button class="btn" data-cr="restore">Restore</button></div></div>';
+  credEl.innerHTML = h;
+}
+H.registerTab('CREDITS', {
+  label: '💳 Credits',
+  render(panel){
+    credEl = panel; msg = '';
+    if(!panel._crBound){ panel._crBound = true; panel.addEventListener('click', async e => {
+      const t = e.target.closest('[data-cr]'); if(!t) return; const a = t.dataset.cr;
+      if(a === 'unlock') await unlock();
+      else if(a === 'refresh'){ await loadAcct(); await check(true); await drawCredits(); }
+      else if(a === 'restore'){ const v = (document.getElementById('crRestore').value || '').trim();
+        if(!/^web_[0-9a-f]{32}$/.test(v)){ msg = 'That does not look like a valid account ID.'; await drawCredits(); return; }
+        try{ localStorage.setItem(UID_KEY, v); }catch(err){} checkedAt = 0; msg = 'Account restored.'; await check(true); await drawCredits(); }
+    }); }
+    drawCredits();
+  }
+});
+(function(){ const c = document.getElementById('userChip'); if(c) c.addEventListener('click', () => H.goToTab('CREDITS')); })();
 
 function render(){
   if(!panelEl) return;
@@ -2010,14 +1601,14 @@ function render(){
     h += '<div class="an-note warn"><b>VIP is not enabled on this site yet.</b> The site owner must set <code>VIP_CONFIG.apiBase</code> (and a checkout link). Nothing is unlocked without a server-verified subscription.</div>';
     panelEl.innerHTML = h; return;
   }
-  if(VIP_CONFIG.freeAccess) h += '<div class="an-note ok"><b>VIP is free for now.</b> Every VIP feature is open to everyone while we test. Paid subscriptions will be switched on later.</div>';
+  if(acct && acct.free) h += '<div class="an-note ok"><b>VIP is free for now.</b> Every VIP feature is open to everyone for the moment.</div>';
+  else if(vip && acct && acct.vipUntil) h += '<div class="an-note ok">VIP pass active until <b>'+esc(new Date(acct.vipUntil).toLocaleString())+'</b>.</div>';
   if(configured()) h += '<div id="vipTrack"></div>';
   if(!vip){
-    const id = uid(), url = VIP_CONFIG.checkoutUrl && id ? VIP_CONFIG.checkoutUrl.replace('{uid}', encodeURIComponent(id)) : '';
-    h += '<div class="play-card"><div class="card-title">Become a VIP member</div><p class="an-sub">Members get the full Pick Analyzer and the daily picks posted by the team, plus the track record of every posted pick. Subscriptions renew until cancelled. VIP does not guarantee or improve winning odds.</p>' +
+    h += '<div class="play-card"><div class="card-title">Unlock VIP</div><p class="an-sub">VIP includes the <b>Pick Analyzer</b>, the <b>Daily Top Picks</b> board, the picks posted by the team and a public track record of every posted pick. Spend <b>1 credit</b> for '+passHours+' hours of access. Credits have no cash value and VIP does not guarantee or improve winning odds.</p>' +
       (lastError ? '<div class="an-note warn">Could not verify VIP right now ('+esc(lastError)+').</div>' : '') +
-      (url ? '<a class="btn btn-primary" href="'+esc(url)+'" target="_blank" rel="noopener">Subscribe</a> ' : '<div class="an-note warn">No checkout link is configured yet.</div>') +
-      '<button class="btn" data-vip="recheck">I already subscribed — check again</button></div>';
+      '<button class="btn btn-primary" data-vip="credits">Buy credits</button> <button class="btn" data-vip="unlock">Use 1 credit</button> <button class="btn" data-vip="recheck">Check again</button>' +
+      (acct && acct.balance != null ? '<p class="an-sub" style="margin-top:8px">Your balance: <b>'+acct.balance+'</b> credit'+(acct.balance===1?'':'s')+'</p>' : '') + (msg ? '<div class="an-note warn">'+esc(msg)+'</div>' : '') + '</div>';
   } else {
     h += '<div class="an-tabs"><button class="an-tab'+(tab==='board'?' active':'')+'" data-vip="tab" data-v="board">Daily Top Picks</button><button class="an-tab'+(tab==='picks'?' active':'')+'" data-vip="tab" data-v="picks">Posted picks</button><button class="an-tab" data-vip="analyzer">Pick Analyzer ▸</button></div>';
     if(tab === 'board'){ h += '<div id="vipBoard"><div class="an-loading">Loading results…</div></div>'; panelEl.innerHTML = h; renderTrack(); drawBoard(); return; }
@@ -2078,13 +1669,15 @@ H.registerTab(CODE, {
       panel.addEventListener('click', e => {
         const t = e.target.closest('[data-vip]'); if(!t) return;
         const a = t.dataset.vip;
-        if(a === 'recheck'){ check(true).then(render); }
+        if(a === 'recheck'){ check(true).then(() => loadAcct()).then(render); }
+        else if(a === 'credits'){ H.goToTab('CREDITS'); }
+        else if(a === 'unlock'){ unlock(); }
         else if(a === 'analyzer'){ H.goToTab('ANALYZER'); }
         else if(a === 'tab'){ tab = t.dataset.v; render(); }
         else if(a === 'copy'){ const p = picks.find(x => x.id === t.dataset.id); if(p && navigator.clipboard) navigator.clipboard.writeText(p.numbers.join(', ')).then(() => { copied = p.id; render(); }).catch(() => {}); }
       });
     }
-    render(); check(false).then(render);
+    render(); check(false).then(() => loadAcct()).then(render);
   }
 });
 })();
@@ -2968,6 +2561,7 @@ window.DrawBoardAnalyzer = {
 
 H.registerTab(CODE, {
   label:'📊 Pick Analyzer',
+  hidden:true, parent:'VIP',      // reachable only from inside VIP
   render(panel){
     root = panel;
     const start = () => { build(); loadServer();
@@ -2978,7 +2572,7 @@ H.registerTab(CODE, {
       V.check().then(ok => {
         if(!H.isActive(CODE)) return;
         if(ok) start();
-        else { root.innerHTML = '<div class="an-empty"><b>Pick Analyzer is a VIP feature.</b><br>Subscribe to unlock it.<br><br><button class="btn btn-primary" id="anGoVip">Go to VIP</button></div>'; const b = document.getElementById('anGoVip'); if(b) b.onclick = () => H.goToTab('VIP'); }
+        else { root.innerHTML = '<div class="an-empty"><b>Pick Analyzer is a VIP feature.</b><br>Spend 1 credit for a 24-hour VIP pass to unlock it.<br><br><button class="btn btn-primary" id="anGoVip">Go to VIP</button></div>'; const b = document.getElementById('anGoVip'); if(b) b.onclick = () => H.goToTab('VIP'); }
       });
     } else start();
   }
