@@ -1,2 +1,0 @@
-{ "name": "lottonexa-web", "version": "0.1.0", "private": true,
-  "scripts": { "start": "node server/server.js", "test": "node tests/server.test.js && node tests/collector.test.js" } }
