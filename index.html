@@ -387,11 +387,12 @@
     <div class="brand">
       <span class="dot"></span>
       <span class="brand-name">LottoNexa</span>
-      <span class="brand-sub">Daily Numbers · Pick 3/4 · Cash 3/4 — NY · FL · GA · TN · NJ · TX</span>
+      <span class="brand-sub" data-i18n="brandsub">Daily Numbers · Pick 3/4 · Cash 3/4 — NY · FL · GA · TN · NJ · TX</span>
     </div>
     <div class="top-right">
       <div class="clock" id="clock">--:--:--</div>
       <div class="sync"><span id="syncDot"></span><span id="syncText">Connecting…</span></div>
+      <select id="langSel" class="btn" aria-label="Language" style="padding:6px 8px"><option value="en">EN</option><option value="es">ES</option><option value="ht">HT</option></select>
       <button class="btn" id="userChip">💳 Credits</button>
       <button class="btn" id="refreshBtn"><span class="spin">⟳</span> Refresh</button>
     </div>
@@ -408,16 +409,16 @@
 
 <section class="about-section">
   <details class="about">
-    <summary>About this data</summary>
+    <summary data-i18n="aboutT">About this data</summary>
     <div class="about-body">
-      <p><b>Where results come from:</b> New York's Numbers and Win 4 are read from New York State's public open-data portal
+      <p data-i18n="ab0"><b>Where results come from:</b> New York's Numbers and Win 4 are read from New York State's public open-data portal
       (<code>data.ny.gov</code>). Results for Florida, Georgia, Tennessee, New Jersey and Texas are collected by the LottoNexa
       server from a licensed lottery-data provider shortly after each draw.</p>
-      <p><b>Timing:</b> a result appears only after it has been published. Until then the game shows a dash or "No result yet" &mdash;
+      <p data-i18n="ab1"><b>Timing:</b> a result appears only after it has been published. Until then the game shows a dash or "No result yet" &mdash;
       we never show made-up numbers. Always confirm important results with your state lottery.</p>
-      <p><b>Past results by date:</b> each state panel has a date picker and quick-pick chips for the last 7 days. If a day has no
+      <p data-i18n="ab2"><b>Past results by date:</b> each state panel has a date picker and quick-pick chips for the last 7 days. If a day has no
       stored result you will see "No data".</p>
-      <p><b>VIP &amp; Credits:</b> VIP includes the Pick Analyzer, the Daily Top Picks board and picks posted by the team. Credits unlock
+      <p data-i18n="ab3"><b>VIP &amp; Credits:</b> VIP includes the Pick Analyzer, the Daily Top Picks board and picks posted by the team. Credits unlock
       VIP access. Rankings are statistical summaries of past draws &mdash; they are <b>not predictions</b> and do not improve your odds.
       Draws are random. Play responsibly &mdash; problem gambling help: 1-800-GAMBLER.</p>
     </div>
@@ -426,11 +427,11 @@
 
 <footer>
   <div class="footer-inner">
-    <div>Always verify winning numbers against your state lottery's official records before claiming a prize.
+    <div data-i18n="foot">Always verify winning numbers against your state lottery's official records before claiming a prize.
       Draw times shown are approximate — confirm exact cutoff times on the official site. Numbers here are
       informational only and may not reflect the most recent drawing. LottoNexa is not affiliated with any state
       lottery and does not sell tickets or accept wagers. Credits buy access to VIP information and statistics only; they have no cash value and cannot be redeemed for anything.</div>
-    <div class="helpline">Problem gambling help: <b>1-800-GAMBLER</b> (call/text) — available in all six states.</div>
+    <div class="helpline" data-i18n="help">Problem gambling help: <b>1-800-GAMBLER</b> (call/text) — available in all six states.</div>
   </div>
 </footer>
 
@@ -2627,6 +2628,82 @@ H.registerTab(CODE, {
 setInterval(() => { if(H.isActive(CODE) && status.ny.state !== 'loading' && Date.now() - (status.ny.fetchedAt || 0) > NY_TTL) { loadNY(); loadServer(); } }, 60000);
 })();
 
+</script>
+
+<script id="lottonexa-i18n">
+/* Language selector (English / Español / Kreyòl) + Tchala section.
+   State names and game names are never translated. Parts of VIP/Credits stay in English. */
+(function(){
+'use strict';
+var LS='lottonexa_lang',lang='en';try{lang=localStorage.getItem(LS)||'en'}catch(e){}
+if(['en','es','ht'].indexOf(lang)<0)lang='en';
+var W={ // exact-text dictionary: English -> [es, ht]
+'Midday':['Mediodía','Midi'],'Evening':['Tarde','Aswè'],'Morning':['Mañana','Maten'],'Night':['Noche','Nwit'],'Day':['Día','Jou'],
+'Next draw in':['Próximo sorteo en','Pwochen tiraj nan'],'NO DATA':['SIN DATOS','PA GEN DONE'],'No data':['Sin datos','Pa gen done'],'LIVE':['EN VIVO','AN DIREK'],
+'Latest':['Último','Dènye'],'Today':['Hoy','Jodi a'],'Yesterday':['Ayer','Yè'],'Past results by date:':['Resultados anteriores por fecha:','Rezilta anvan yo pa dat:'],
+'View':['Ver','Gade'],'Refresh':['Actualizar','Rafrechi'],'Log in':['Iniciar sesión','Konekte'],'Connecting…':['Conectando…','Ap konekte…'],
+'Credits':['Créditos','Kredi'],'Draw times shown in ET (approximate)':['Horas de sorteo en ET (aproximadas)','Lè tiraj yo an ET (apwoksimatif)'],
+'official site ↗':['sitio oficial ↗','sit ofisyèl ↗'],'Tchala':['Tchala','Tchala'],
+'No result stored yet for this draw — it appears after the draw is announced.':['Aún no hay resultado guardado para este sorteo: aparece cuando se anuncia.','Poko gen rezilta pou tiraj sa a — li parèt apre yo anonse tiraj la.'],
+'Pending':['Pendiente','Annatant'],'About this data':['Acerca de estos datos','Konsènan done sa yo']
+};
+var P={'Synced ':['Sincronizado ','Senkronize ']}; // prefix matches
+var H={ // element HTML by key
+en:null,
+es:{brandsub:'Números diarios · Pick 3/4 · Cash 3/4 — NY · FL · GA · TN · NJ · TX',aboutT:'Acerca de estos datos',
+ ab0:'<b>De dónde vienen los resultados:</b> Numbers y Win 4 de Nueva York se leen del portal público de datos abiertos del estado de Nueva York (<code>data.ny.gov</code>). Los resultados de Florida, Georgia, Tennessee, Nueva Jersey y Texas los recopila el servidor de LottoNexa desde un proveedor de datos de lotería con licencia poco después de cada sorteo.',
+ ab1:'<b>Tiempos:</b> un resultado aparece solo después de publicarse. Hasta entonces el juego muestra un guion o «Sin resultado aún»; nunca mostramos números inventados. Confirma siempre los resultados importantes con la lotería de tu estado.',
+ ab2:'<b>Resultados anteriores por fecha:</b> cada panel de estado tiene un selector de fecha y atajos para los últimos 7 días. Si un día no tiene resultado guardado verás «Sin datos».',
+ ab3:'<b>VIP y Créditos:</b> VIP incluye el Analizador de Picks, el tablero de Top Picks diarios y los picks publicados por el equipo. Los créditos desbloquean el acceso VIP. Las clasificaciones son resúmenes estadísticos de sorteos pasados: <b>no son predicciones</b> y no mejoran tus probabilidades. Los sorteos son aleatorios. Juega con responsabilidad; ayuda para el juego problemático: 1-800-GAMBLER.',
+ foot:'Verifica siempre los números ganadores con los registros oficiales de la lotería de tu estado antes de reclamar un premio. Las horas de sorteo son aproximadas; confirma las horas límite exactas en el sitio oficial. Los números aquí son solo informativos y pueden no reflejar el sorteo más reciente. LottoNexa no está afiliada a ninguna lotería estatal y no vende boletos ni acepta apuestas. Los créditos solo dan acceso a información y estadísticas VIP; no tienen valor en efectivo y no se pueden canjear por nada.',
+ help:'Ayuda para el juego problemático: <b>1-800-GAMBLER</b> (llamada/texto) — disponible en los seis estados.'},
+ht:{brandsub:'Nimewo chak jou · Pick 3/4 · Cash 3/4 — NY · FL · GA · TN · NJ · TX',aboutT:'Konsènan done sa yo',
+ ab0:'<b>Kote rezilta yo soti:</b> Numbers ak Win 4 Nouyòk yo li sou pòtay piblik done louvri Eta Nouyòk la (<code>data.ny.gov</code>). Rezilta Florid, Jòjji, Tennesi, Nouvo Jèsi ak Teksas yo se sèvè LottoNexa ki kolekte yo nan men yon founisè done lotri ki gen lisans, yon ti tan apre chak tiraj.',
+ ab1:'<b>Distans tan:</b> yon rezilta parèt sèlman apre yo fin pibliye li. Jiskaske sa, jwèt la montre yon tirè oswa «Poko gen rezilta»; nou pa janm montre nimewo envante. Toujou verifye rezilta enpòtan yo ak lotri eta w la.',
+ ab2:'<b>Rezilta anvan yo pa dat:</b> chak panno eta gen yon seleksyon dat ak chip rapid pou 7 dènye jou yo. Si yon jou pa gen rezilta anrejistre, w ap wè «Pa gen done».',
+ ab3:'<b>VIP ak Kredi:</b> VIP gen Analizè Pick, tablo Pi bon Pick chak jou ak pick ekip la pibliye yo. Kredi yo louvri aksè VIP. Klasman yo se rezime estatistik tiraj ki pase yo — <b>yo pa prediksyon</b> e yo pa amelyore chans ou. Tiraj yo se hazard. Jwe ak responsabilite; èd pou pwoblèm jwèt: 1-800-GAMBLER.',
+ foot:'Toujou verifye nimewo ki genyen yo ak dosye ofisyèl lotri eta w la anvan w reklame yon pri. Lè tiraj yo apwoksimatif; konfime lè limit egzak yo sou sit ofisyèl la. Nimewo isit yo se pou enfòmasyon sèlman e yo ka pa montre dènye tiraj la. LottoNexa pa afilye ak okenn lotri eta e li pa vann biyè ni aksepte parye. Kredi yo bay aksè a enfòmasyon ak estatistik VIP sèlman; yo pa gen valè lajan e yo pa ka echanje pou anyen.',
+ help:'Èd pou pwoblèm jwèt: <b>1-800-GAMBLER</b> (rele/tèks) — disponib nan sis eta yo.'}};
+var origHTML={},origText=new WeakMap(),busy=false,pending=false;
+var idx=function(){return lang==='es'?0:1};
+function applyKeys(){document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(!(k in origHTML))origHTML[k]=el.innerHTML;el.innerHTML=(lang==='en'||!H[lang]||H[lang][k]==null)?origHTML[k]:H[lang][k]})}
+function tr(t){var m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2].replace(/\s+/g,' ');if(!core)return null;var e=core.match(/^(\p{Extended_Pictographic}\uFE0F?\s*)(.*)$/u),pre='';
+ if(!(core in W)&&e&&e[2]in W){pre=e[1];core=e[2]}
+ if(core in W)return m[1]+pre+W[core][idx()]+m[3];
+ for(var p in P)if(core.indexOf(p)===0)return m[1]+P[p][idx()]+core.slice(p.length)+m[3];return null}
+function walk(){busy=true;try{
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p)return 3;var t=p.nodeName;if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA'||t==='OPTION'||p.closest&&p.closest('[data-i18n],#lottonexa-tchala'))return 2;return 1}});
+ var ns=[],n;while(n=w.nextNode())ns.push(n);
+ ns.forEach(function(n){if(!origText.has(n))origText.set(n,n.nodeValue);var o=origText.get(n);
+  if(lang==='en'){if(n.nodeValue!==o)n.nodeValue=o;return}
+  var r=tr(o);if(r!=null){if(n.nodeValue!==r)n.nodeValue=r}else if(n.nodeValue!==o&&tr(n.nodeValue)==null){origText.set(n,n.nodeValue)}});
+ applyKeys();document.documentElement.lang=lang;
+}finally{setTimeout(function(){busy=false},0)}}
+var mo=new MutationObserver(function(){if(busy||pending)return;pending=true;requestAnimationFrame(function(){pending=false;walk()})});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+var sel=document.getElementById('langSel');if(sel){sel.value=lang;sel.addEventListener('change',function(){lang=sel.value;try{localStorage.setItem(LS,lang)}catch(e){}walk();redrawTchala()})}
+
+/* ---------- Tchala tab ---------- */
+var TT={en:{h:'Tchala',sub:'Traditional dream-number guide — entertainment only. It is not a prediction and does not improve your odds.',ph:'Search a word…',none:'No entries yet.',na:'Not available on this page.',err:'Could not load Tchala right now.'},
+ es:{h:'Tchala',sub:'Guía tradicional de números de sueños — solo entretenimiento. No es una predicción y no mejora tus probabilidades.',ph:'Buscar una palabra…',none:'Aún no hay entradas.',na:'No disponible en esta página.',err:'No se pudo cargar Tchala ahora.'},
+ ht:{h:'Tchala',sub:'Gid tradisyonèl nimewo rèv — pou amizman sèlman. Se pa yon prediksyon e li pa amelyore chans ou.',ph:'Chèche yon mo…',none:'Poko gen antre.',na:'Pa disponib sou paj sa a.',err:'Pa ka chaje Tchala kounye a.'}};
+var tPanel=null,tData=null,tQ='';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function wordOf(w){return (w&&(w[lang]||w.en||w.ht||w.es))||''}
+function drawT(){if(!tPanel)return;var t=TT[lang],h='<div id="lottonexa-tchala"><h2 style="margin:0 0 4px">'+t.h+'</h2><p style="margin:0 0 12px;color:var(--mist,#9FB6B3);font-size:13px">'+t.sub+'</p>';
+ if(tData===false){tPanel.innerHTML=h+'<p>'+t.err+'</p></div>';return}
+ if(tData===null){tPanel.innerHTML=h+'<p>…</p></div>';return}
+ if(tData==='na'){tPanel.innerHTML=h+'<p>'+t.na+'</p></div>';return}
+ var q=tQ.trim().toLowerCase(),list=tData.filter(function(e){return !q||['en','es','ht'].some(function(l){return (e.word[l]||'').toLowerCase().indexOf(q)>=0})||e.numbers.join(' ').indexOf(q)>=0});
+ h+='<input id="tchSearch" placeholder="'+esc(t.ph)+'" value="'+esc(tQ)+'" style="width:100%;max-width:360px;padding:9px;border-radius:8px;border:1px solid rgba(201,161,90,.4);background:rgba(0,0,0,.2);color:inherit;margin-bottom:10px">';
+ h+=list.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px">'+list.map(function(e){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(244,238,223,.07);border:1px solid rgba(201,161,90,.25);border-radius:10px;padding:8px 12px"><b>'+esc(wordOf(e.word))+'</b><span style="display:flex;gap:5px">'+e.numbers.map(function(n){return '<span style="background:#F4EEDF;color:#0E2A2E;font-weight:800;border-radius:6px;padding:2px 8px">'+esc(n)+'</span>'}).join('')+'</span></div>'}).join('')+'</div>':'<p>'+t.none+'</p>';
+ tPanel.innerHTML=h+'</div>';var s=document.getElementById('tchSearch');if(s){s.addEventListener('input',function(){tQ=s.value;var pos=s.selectionStart;drawT();var n=document.getElementById('tchSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}})}}
+function redrawTchala(){if(tPanel&&document.body.contains(tPanel)&&window.DrawBoardHost&&window.DrawBoardHost.isActive('TCHALA'))drawT()}
+async function loadT(){var V=window.DrawBoardVip,b=V&&V.apiBase&&V.apiBase();if(!b){tData='na';drawT();return}
+ try{var r=await fetch(b.replace(/\/$/,'')+'/v1/live-config');if(!r.ok)throw 0;tData=(await r.json()).tchala||[]}catch(e){tData=false}drawT()}
+if(window.DrawBoardHost&&window.DrawBoardHost.registerTab){window.DrawBoardHost.registerTab('TCHALA',{label:'🌙 Tchala',render:function(panel){tPanel=panel;tData=null;drawT();loadT()}})}
+walk();
+})();
 </script>
 </body>
 </html>
