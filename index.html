@@ -95,6 +95,14 @@
     border:1px solid var(--line);border-bottom-color:var(--panel);
   }
   .tab:not(.active):hover{color:var(--text);}
+  .tab.tab-cta{margin-left:auto;background:linear-gradient(180deg,#E3BC72,#C9A15A);color:#1b1405;border:1px solid #C9A15A;border-radius:10px;top:-4px;padding:9px 20px;box-shadow:0 4px 14px rgba(201,161,90,.3)}
+  .tab.tab-cta .flag{display:none}
+  .tab.tab-cta.active,.tab.tab-cta:not(.active):hover{color:#1b1405;background:linear-gradient(180deg,#F0CB85,#D6AC63);border-color:#F0CB85}
+  .vip-credit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,rgba(201,161,90,.18),rgba(201,161,90,.05));border:1px solid rgba(201,161,90,.55);border-radius:12px;padding:12px 14px;margin:12px 0 14px}
+  .vip-credit b.big{font-size:22px;color:var(--brass)}
+  .dn-card{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+  .dn-days{font-size:12px;letter-spacing:.08em;color:var(--brass);font-weight:700;margin-bottom:6px}
+  .dn-nums{font-size:18px;font-weight:700;line-height:1.5;word-break:break-word}
 
   /* ---------- state panel ---------- */
   .panel-section{padding:0 20px 40px;}
@@ -1305,13 +1313,14 @@
 
   function renderTabs(){
     const tabs = document.getElementById('stateTabs');
-    tabs.innerHTML = Object.keys(STATES).map(code=>{
+    tabs.innerHTML = Object.keys(PLUGIN_TABS).filter(code=>!PLUGIN_TABS[code].hidden&&(PLUGIN_TABS[code].order===0)).sort((a,b)=>(PLUGIN_TABS[a].order==null?5:PLUGIN_TABS[a].order)-(PLUGIN_TABS[b].order==null?5:PLUGIN_TABS[b].order)).map(code=>`<button class="tab plugin-tab${PLUGIN_TABS[code].cta?' tab-cta':''}${(activeState===code||(PLUGIN_TABS[activeState]&&PLUGIN_TABS[activeState].parent===code))?' active':''}" data-state="${code}"><span class="flag" style="background:var(--brass)"></span>${PLUGIN_TABS[code].label}</button>`).join('')
+      + Object.keys(STATES).map(code=>{
       const s = STATES[code];
       return `<button class="tab${code===activeState?' active':''}" data-state="${code}">
         <span class="flag" style="background:${s.color}"></span>${code}
       </button>`;
     }).join('')
-      + Object.keys(PLUGIN_TABS).filter(code=>!PLUGIN_TABS[code].hidden).map(code=>`<button class="tab plugin-tab${(activeState===code||(PLUGIN_TABS[activeState]&&PLUGIN_TABS[activeState].parent===code))?' active':''}" data-state="${code}"><span class="flag" style="background:var(--brass)"></span>${PLUGIN_TABS[code].label}</button>`).join('');
+      + Object.keys(PLUGIN_TABS).filter(code=>!PLUGIN_TABS[code].hidden&&(PLUGIN_TABS[code].order!==0)).sort((a,b)=>(PLUGIN_TABS[a].order==null?5:PLUGIN_TABS[a].order)-(PLUGIN_TABS[b].order==null?5:PLUGIN_TABS[b].order)).map(code=>`<button class="tab plugin-tab${PLUGIN_TABS[code].cta?' tab-cta':''}${(activeState===code||(PLUGIN_TABS[activeState]&&PLUGIN_TABS[activeState].parent===code))?' active':''}" data-state="${code}"><span class="flag" style="background:var(--brass)"></span>${PLUGIN_TABS[code].label}</button>`).join('');
     tabs.querySelectorAll('.tab').forEach(btn=>{
       btn.addEventListener('click', ()=>{ activeState = btn.dataset.state; renderTabs(); renderStatePanel(); });
     });
@@ -1525,6 +1534,8 @@ const VIP_CONFIG = {
   checkoutUrl: ''       // unused: credit packs and their Stripe links come from the server (CREDIT_PACKS)
 };
 const CODE = 'VIP';
+const DAY_NUMBERS = [{"d": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "t": "01, 02, 03, 04, 05, 06, 07, 08, 09, 89, 38x10, 55x10, 13x55, 904"}, {"d": [3, 7, 12, 21, 28], "t": "12, 03, 28, 07"}, {"d": [4], "t": "07 (parfois 05-30)"}, {"d": [5], "t": "05, 55, 30"}, {"d": [6], "t": "16-81-58 ou 452-652-625 (Pick-4) ; Pick-3 : X98 ou X86"}, {"d": [6, 7], "t": "18-81-68-89-70"}, {"d": [7, 8, 9, 10, 11, 12], "t": "79-97-47-10-13 (Pick-4 : 8109, 9810, 0819)"}, {"d": [7, 16, 25], "t": "07, 16, 25, 34, 88, 79"}, {"d": [8], "t": "81 ou Pick-4 : 0819-8109-9810"}, {"d": [9, 10], "t": "10-11-12-13-35-47"}, {"d": [11], "t": "12- 13- 44"}, {"d": [12], "t": "75—15—95 (Rev chen an le 12)"}, {"d": [13, 14, 15], "t": "20-28-86-12"}, {"d": [14, 15, 16, 17, 18], "t": "Nombres pairs ou 03-40-33-22-00"}, {"d": [15], "t": "86 (Pick-3 : 186-386-586 ou Pick X-86-X)"}, {"d": [16], "t": "94-18"}, {"d": [17], "t": "12"}, {"d": [19], "t": "14 71 21 11  / 71 86 50 29"}, {"d": [20], "t": "18 22 25 80"}, {"d": [22], "t": "27, 29"}, {"d": [23], "t": "41 60 78 89 46 11"}, {"d": [24], "t": "97 24 13 16"}, {"d": [25], "t": "60-13-24-01"}, {"d": [26], "t": "01-07-25-67-47"}, {"d": [27], "t": "18-78-60-29-22"}, {"d": [28], "t": "03-37-38-40-44"}, {"d": [29], "t": "27, 22"}, {"d": [30], "t": "34 38 39 36 37"}, {"d": [31], "t": "25 38 24 97 16"}];
+let dnDate = '';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SES_KEY = 'lottonexa_session', USR_KEY = 'lottonexa_user';
 function sess(){ try{ return localStorage.getItem(SES_KEY); }catch(e){ return null; } }
@@ -1624,7 +1635,7 @@ async function drawCredits(){
   credEl.innerHTML = h;
 }
 H.registerTab('CREDITS', {
-  label: '💳 Credits',
+  label: '💳 Credits', hidden: true, parent: 'VIP',
   render(panel){
     credEl = panel; msg = '';
     if(!panel._crBound){ panel._crBound = true; bindAuth(panel); panel.addEventListener('click', async e => {
@@ -1651,6 +1662,10 @@ function render(){
   }
   if(acct && acct.free) h += '<div class="an-note ok"><b>VIP is free for now.</b> Every VIP feature is open to everyone for the moment.</div>';
   else if(vip && acct && acct.vipUntil) h += '<div class="an-note ok">VIP pass active until <b>'+esc(new Date(acct.vipUntil).toLocaleString())+'</b>.</div>';
+  if(configured()){
+    const bal = acct && acct.balance != null ? acct.balance : null;
+    h += '<div class="vip-credit"><div><div style="font-size:12px;letter-spacing:.1em;color:var(--mist)">YOUR CREDITS</div><b class="big">'+(bal == null ? '—' : bal)+'</b>'+(vip && acct && acct.vipUntil ? ' <span class="an-sub">· pass until '+esc(new Date(acct.vipUntil).toLocaleString())+'</span>' : '')+'</div><div><button class="btn btn-primary" data-vip="credits">Buy credits</button>'+(!vip ? ' <button class="btn" data-vip="unlock">Use 1 credit</button>' : '')+'</div></div>';
+  }
   if(configured()) h += '<div id="vipTrack"></div>';
   if(!vip){
     h += '<div class="play-card"><div class="card-title">Unlock VIP</div><p class="an-sub">VIP includes the <b>Pick Analyzer</b>, the <b>Daily Top Picks</b> board, the picks posted by the team and a public track record of every posted pick. Spend <b>1 credit</b> for '+passHours+' hours of access. Credits have no cash value and VIP does not guarantee or improve winning odds.</p>' +
@@ -1658,7 +1673,8 @@ function render(){
       '<button class="btn btn-primary" data-vip="credits">Buy credits</button> <button class="btn" data-vip="unlock">Use 1 credit</button> <button class="btn" data-vip="recheck">Check again</button>' +
       (acct && acct.balance != null ? '<p class="an-sub" style="margin-top:8px">Your balance: <b>'+acct.balance+'</b> credit'+(acct.balance===1?'':'s')+'</p>' : '') + (msg ? '<div class="an-note warn">'+esc(msg)+'</div>' : '') + '</div>';
   } else {
-    h += '<div class="an-tabs"><button class="an-tab'+(tab==='board'?' active':'')+'" data-vip="tab" data-v="board">Daily Top Picks</button><button class="an-tab'+(tab==='picks'?' active':'')+'" data-vip="tab" data-v="picks">Posted picks</button><button class="an-tab" data-vip="analyzer">Pick Analyzer ▸</button></div>';
+    h += '<div class="an-tabs"><button class="an-tab'+(tab==='board'?' active':'')+'" data-vip="tab" data-v="board">Daily Top Picks</button><button class="an-tab'+(tab==='picks'?' active':'')+'" data-vip="tab" data-v="picks">Posted picks</button><button class="an-tab'+(tab==='dates'?' active':'')+'" data-vip="tab" data-v="dates">Numbers by date</button><button class="an-tab" data-vip="analyzer">Pick Analyzer ▸</button></div>';
+    if(tab === 'dates'){ h += datesHTML(); panelEl.innerHTML = h; renderTrack(); return; }
     if(tab === 'board'){ h += '<div id="vipBoard"><div class="an-loading">Loading results…</div></div>'; panelEl.innerHTML = h; renderTrack(); drawBoard(); return; }
     if(!picks.length) h += '<div class="an-empty">'+(configured() ? 'No picks have been posted for '+today()+' yet.' : 'Posted picks will appear here once the picks server is connected.')+'</div>';
     picks.forEach(p => {
@@ -1701,6 +1717,17 @@ function drawBoard(){
   paint(); A.ensureData().then(paint).catch(paint);
 }
 
+function datesHTML(){
+  const now = new Date(), iso = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const d = dnDate || iso, day = parseInt(d.slice(8,10), 10);
+  const hits = DAY_NUMBERS.filter(r => r.d.indexOf(day) >= 0);
+  const range = a => a.length > 2 && a.every((x,i) => i === 0 || x === a[i-1]+1) ? a[0]+' → '+a[a.length-1] : a.join(', ');
+  return '<div class="vb"><h3>NUMBERS BY DATE</h3><p class="vb-sub">Pick a date to see the numbers listed for that day of the month (Pick 2 / Pick 3 / Pick 4).</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px"><input type="date" id="dnDate" value="'+esc(d)+'" style="padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--ink);color:inherit"> <button class="btn" data-vip="dntoday">Today</button></div>' +
+    '<div class="an-h">Day '+day+' of the month</div>' +
+    (hits.length ? hits.map(r => '<div class="dn-card"><div class="dn-days">DAYS '+esc(range(r.d))+'</div><div class="dn-nums">'+esc(r.t)+'</div></div>').join('') : '<div class="an-empty">No numbers listed for this day.</div>') +
+    '<div class="vb-foot">This list is a traditional / community guide supplied by LottoNexa. It is <b>not a prediction</b>, it has not been tested against results and it does not improve your odds. Draws are random. Play responsibly — 1-800-GAMBLER.</div></div>';
+}
 function renderTrack(){
   const el = document.getElementById('vipTrack'); if(!el || !configured()) return;
   const draw = s => { el.innerHTML = '<div class="play-card"><div class="an-h">Track record of posted picks</div><p class="an-sub">'+s.settled+' settled picks · '+s.hits+' hits · expected by pure chance '+s.expectedHits.toFixed(1)+(s.pValue !== null ? ' · p = '+(s.pValue < 0.001 ? '&lt;0.001' : s.pValue.toFixed(3)) : '')+'<br>'+s.pending+' pending · '+s.voided+' voided (all counted). '+esc(s.verdict)+'</p></div>'; };
@@ -1709,15 +1736,17 @@ function renderTrack(){
 }
 
 H.registerTab(CODE, {
-  label: '👑 VIP',
+  label: '👑 VIP', order: 9, cta: true,
   render(panel){
     panelEl = panel;
     if(!panel._vipBound){
       panel._vipBound = true; bindAuth(panel);
+      panel.addEventListener('change', e => { if(e.target && e.target.id === 'dnDate'){ dnDate = e.target.value; render(); } });
       panel.addEventListener('click', e => {
         const t = e.target.closest('[data-vip]'); if(!t) return;
         const a = t.dataset.vip;
         if(a === 'recheck'){ check(true).then(() => loadAcct()).then(render); }
+        else if(a === 'dntoday'){ dnDate = ''; render(); }
         else if(a === 'credits'){ H.goToTab('CREDITS'); }
         else if(a === 'unlock'){ unlock(); }
         else if(a === 'analyzer'){ H.goToTab('ANALYZER'); }
@@ -2630,6 +2659,58 @@ setInterval(() => { if(H.isActive(CODE) && status.ny.state !== 'loading' && Date
 
 </script>
 
+
+<script id="lottonexa-home">
+/* Home tab: hero, today's latest results per state, and shortcuts. LottoNexa's own design. */
+(function(){
+'use strict';
+var H=window.DrawBoardHost;if(!H||!H.registerTab)return;
+var LS='lottonexa_lang',GN={NY:['Numbers','Win 4'],FL:['Pick 3','Pick 4'],GA:['Cash 3','Cash 4'],TN:['Cash 3','Cash 4'],NJ:['Pick 3','Pick 4'],TX:['Pick 3','Daily 4']};
+var ORDER=['NY','FL','GA','TN','NJ','TX'];
+var D={en:{eye:'LOTTONEXA',h1:'Everything you need',h2:'to follow the draws.',lead:'Live results, Tchala and VIP tools for NY, FL, GA, TN, NJ and TX — in one place.',tag:'Follow the draws. Stay informed.',b1:'SEE RESULTS',b2:'OPEN TCHALA',today:'Today’s results',latest:'Latest draw that finished.',all:'SEE ALL RESULTS',wait:'Waiting for the first draw of the day.',na:'Live results are not connected on this page.',
+ tools:'TOOLS TO HELP YOU',tools2:'More than results.',toolsd:'Check results, look up a dream word, or open VIP with credits.',c1:'Results',c1d:'Every draw for six states, with past results by date.',c2:'Tchala',c2d:'Search a word and see the traditional numbers linked to it.',c3:'VIP',c3d:'Pick Analyzer, Daily Top Picks and numbers by date — unlocked with credits.',open:'Open',
+ sess:{morning:'Morning',midday:'Midday',day:'Day',evening:'Evening',night:'Night'},note:'Informational only. Draws are random and nothing here predicts future draws. Play responsibly — 1-800-GAMBLER.'},
+ es:{eye:'LOTTONEXA',h1:'Todo lo que necesitas',h2:'para seguir los sorteos.',lead:'Resultados en vivo, Tchala y herramientas VIP para NY, FL, GA, TN, NJ y TX, en un solo lugar.',tag:'Sigue los sorteos. Mantente informado.',b1:'VER RESULTADOS',b2:'ABRIR TCHALA',today:'Resultados de hoy',latest:'Último sorteo terminado.',all:'VER TODOS LOS RESULTADOS',wait:'Esperando el primer sorteo del día.',na:'Los resultados en vivo no están conectados en esta página.',
+ tools:'HERRAMIENTAS PARA AYUDARTE',tools2:'Más que resultados.',toolsd:'Consulta resultados, busca una palabra de sueño o abre VIP con créditos.',c1:'Resultados',c1d:'Todos los sorteos de seis estados, con resultados anteriores por fecha.',c2:'Tchala',c2d:'Busca una palabra y ve los números tradicionales asociados.',c3:'VIP',c3d:'Analizador de Picks, Top Picks diarios y números por fecha, con créditos.',open:'Abrir',
+ sess:{morning:'Mañana',midday:'Mediodía',day:'Día',evening:'Tarde',night:'Noche'},note:'Solo informativo. Los sorteos son aleatorios y nada aquí predice sorteos futuros. Juega con responsabilidad — 1-800-GAMBLER.'},
+ ht:{eye:'LOTTONEXA',h1:'Tout sa ou bezwen',h2:'pou suiv tiraj yo.',lead:'Rezilta an direk, Tchala ak zouti VIP pou NY, FL, GA, TN, NJ ak TX — nan yon sèl kote.',tag:'Suiv tiraj yo. Rete enfòme.',b1:'WÈ REZILTA YO',b2:'LOUVRI TCHALA',today:'Rezilta jodi a',latest:'Dènye tiraj ki fini.',all:'WÈ TOUT REZILTA YO',wait:'N ap tann premye tiraj jounen an.',na:'Rezilta an direk yo pa konekte sou paj sa a.',
+ tools:'ZOUTI KI POU EDE W',tools2:'Plis pase rezilta.',toolsd:'Gade rezilta, chèche yon mo rèv, oswa louvri VIP ak kredi.',c1:'Rezilta',c1d:'Chak tiraj pou sis eta, ak rezilta anvan yo pa dat.',c2:'Tchala',c2d:'Chèche yon mo epi wè nimewo tradisyonèl ki lye ak li.',c3:'VIP',c3d:'Analizè Pick, Pi bon Pick chak jou ak nimewo pa dat — ak kredi.',open:'Louvri',
+ sess:{morning:'Maten',midday:'Midi',day:'Jou',evening:'Aswè',night:'Nwit'},note:'Pou enfòmasyon sèlman. Tiraj yo se hazard e anyen isit la pa prevwa tiraj k ap vini yo. Jwe ak responsabilite — 1-800-GAMBLER.'}};
+var lang=function(){var l='en';try{l=localStorage.getItem(LS)||'en'}catch(e){}return D[l]?l:'en'};
+var el=null,board=null,state='loading';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function fmt(t){var h=Math.floor(t/60),m=t%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(m<10?'0':'')+m+' '+ap}
+function ball(c,cls){return '<span class="hm-ball '+(cls||'')+'">'+c+'</span>'}
+function digits(v,n){var o='';for(var i=0;i<n;i++)o+='<i>'+(v?esc(v[i]):'–')+'</i>';return '<span class="hm-d">'+o+'</span>'}
+var CSS='<style>.hm{padding:6px 2px 20px}.hm-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:18px 4px 26px}@media(max-width:800px){.hm-hero{grid-template-columns:1fr}.hm-art{order:-1;min-height:150px}}'+
+'.hm .eye{font-size:11px;letter-spacing:.2em;color:#C9A15A;font-weight:800}.hm h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(32px,6vw,56px);line-height:1.02;margin:8px 0 12px;font-weight:800}.hm h1 span{color:#C9A15A;display:block}'+
+'.hm .lead{color:#9FB6B3;font-size:16px;max-width:520px;margin:0 0 12px}.hm .tag{border-left:3px solid #C9A15A;padding-left:10px;margin:0 0 18px;font-weight:600}.hm .btns{display:flex;gap:10px;flex-wrap:wrap}'+
+'.hm .b1{background:linear-gradient(180deg,#E3BC72,#C9A15A);color:#1b1405;border:0;border-radius:10px;padding:13px 20px;font-weight:800;letter-spacing:.04em;cursor:pointer}.hm .b2{background:transparent;color:#C9A15A;border:1.5px solid #C9A15A;border-radius:10px;padding:12px 20px;font-weight:800;letter-spacing:.04em;cursor:pointer}'+
+'.hm-art{position:relative;min-height:230px}.hm-ball{position:absolute;width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:54px;color:#fff;box-shadow:inset -10px -12px 24px rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.45)}'+
+'.hm-ball.a{background:radial-gradient(circle at 32% 28%,#ff8a7a,#c8302b 60%,#7a1612);left:6%;top:30%}.hm-ball.b{background:radial-gradient(circle at 32% 28%,#8fb9ff,#2c62c9 60%,#142f6b);right:4%;top:4%;width:92px;height:92px;font-size:48px}.hm-ball.c{background:radial-gradient(circle at 32% 28%,#fff0b8,#C9A15A 60%,#6f5222);right:16%;bottom:0;width:96px;height:96px;font-size:50px}'+
+'.hm .sec{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:10px 0 12px;padding-top:16px;border-top:1px solid rgba(159,182,179,.2)}.hm .sec h2{margin:0;font-size:28px;font-family:"Bricolage Grotesque",sans-serif}.hm .sec small{display:block;color:#9FB6B3}'+
+'.hm .all{background:transparent;border:1px solid rgba(201,161,90,.6);color:#C9A15A;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}'+
+'.hm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.hm-card{background:var(--ink-2,#143B40);border:1px solid rgba(201,161,90,.35);border-radius:12px;overflow:hidden}.hm-card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(159,182,179,.18)}.hm-card .hd b{font-size:17px}.hm-card .hd span{font-size:12px;color:#9FB6B3}'+
+'.hm-card .bd{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px}.hm-card small{display:block;font-size:10px;letter-spacing:.12em;color:#9FB6B3;margin-bottom:4px}.hm-d{display:flex;gap:4px}.hm-d i{font-style:normal;font-weight:900;font-size:21px;background:#F4EEDF;color:#0E2A2E;border-radius:6px;min-width:26px;text-align:center;padding:3px 0}'+
+'.hm-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}.hm-tool{background:var(--ink-2,#143B40);border:1px solid rgba(201,161,90,.3);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}.hm-tool .ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#C9A15A,#7d5f2a);display:flex;align-items:center;justify-content:center;font-size:24px}.hm-tool h3{margin:4px 0 0;font-size:21px}.hm-tool p{margin:0;color:#9FB6B3;flex:1}.hm-tool button{align-self:flex-start;background:transparent;border:1px solid rgba(201,161,90,.6);color:#C9A15A;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}'+
+'.hm .fine{margin-top:22px;font-size:12px;color:#9FB6B3}</style>';
+function latestOf(code){var s=board&&board.states&&board.states[code];if(!s)return null;var r=null;(s.slots||[]).forEach(function(x){if(x.pick3||x.pick4)r=x});return r}
+function draw(){if(!el)return;var t=D[lang()],cards='';
+ if(state==='na')cards='<p>'+t.na+'</p>';
+ else if(state==='loading')cards='<p>…</p>';
+ else{ORDER.forEach(function(c){var x=latestOf(c);if(!x)return;cards+='<div class="hm-card"><div class="hd"><b>'+c+'</b><span>'+esc(t.sess[x.session]||x.session)+' · '+fmt(x.time)+' ET</span></div><div class="bd"><div><small>'+GN[c][0].toUpperCase()+'</small>'+digits(x.pick3,3)+'</div><div><small>'+GN[c][1].toUpperCase()+'</small>'+digits(x.pick4,4)+'</div></div></div>'});
+  if(!cards)cards='<p>'+t.wait+'</p>';else cards='<div class="hm-cards">'+cards+'</div>'}
+ el.innerHTML=CSS+'<div class="hm"><div class="hm-hero"><div><div class="eye">'+t.eye+'</div><h1>'+esc(t.h1)+'<span>'+esc(t.h2)+'</span></h1><p class="lead">'+esc(t.lead)+'</p><p class="tag">'+esc(t.tag)+'</p><div class="btns"><button class="b1" data-hm="NY">'+t.b1+'</button><button class="b2" data-hm="TCHALA">'+t.b2+'</button></div></div><div class="hm-art" aria-hidden="true">'+ball(3,'a')+ball(7,'c')+ball(4,'b')+'</div></div>'+
+ '<div class="sec"><div><h2>'+esc(t.today)+'</h2><small>'+esc(t.latest)+'</small></div><button class="all" data-hm="NY">'+t.all+' →</button></div>'+cards+
+ '<div class="sec" style="margin-top:26px"><div><div class="eye">'+t.tools+'</div><h2>'+esc(t.tools2)+'</h2></div><small style="max-width:360px">'+esc(t.toolsd)+'</small></div>'+
+ '<div class="hm-tools"><div class="hm-tool"><div class="ic">◎</div><h3>'+t.c1+'</h3><p>'+t.c1d+'</p><button data-hm="NY">'+t.open+'</button></div><div class="hm-tool"><div class="ic">🌙</div><h3>'+t.c2+'</h3><p>'+t.c2d+'</p><button data-hm="TCHALA">'+t.open+'</button></div><div class="hm-tool"><div class="ic">👑</div><h3>'+t.c3+'</h3><p>'+t.c3d+'</p><button data-hm="VIP">'+t.open+'</button></div></div><p class="fine">'+esc(t.note)+'</p></div>'}
+async function load(){var V=window.DrawBoardVip,b=V&&V.apiBase&&V.apiBase();if(!b){state='na';draw();return}
+ try{var r=await fetch(b.replace(/\/$/,'')+'/v1/board');if(!r.ok)throw 0;board=await r.json();state='ok'}catch(e){state='na'}draw()}
+H.registerTab('HOME',{label:'🏠 Home',order:0,render:function(panel){el=panel;if(!panel._hm){panel._hm=1;panel.addEventListener('click',function(e){var b=e.target.closest('[data-hm]');if(b){var c=b.getAttribute('data-hm');if(c==='NY'){var s=document.querySelector('#stateTabs [data-state="NY"]');if(s)s.click();window.scrollTo({top:0})}else H.goToTab(c)}})}draw();load()}});
+var sel=document.getElementById('langSel');if(sel)sel.addEventListener('change',function(){if(el&&document.body.contains(el)&&H.isActive('HOME'))draw()});
+setTimeout(function(){H.goToTab('HOME');window.scrollTo(0,0)},0);
+})();
+</script>
 <script id="lottonexa-i18n">
 /* Language selector (English / Español / Kreyòl) + Tchala section.
    State names and game names are never translated. Parts of VIP/Credits stay in English. */
@@ -2645,7 +2726,7 @@ var W={ // exact-text dictionary: English -> [es, ht]
 'Credits':['Créditos','Kredi'],'Draw times shown in ET (approximate)':['Horas de sorteo en ET (aproximadas)','Lè tiraj yo an ET (apwoksimatif)'],
 'official site ↗':['sitio oficial ↗','sit ofisyèl ↗'],'Tchala':['Tchala','Tchala'],
 'No result stored yet for this draw — it appears after the draw is announced.':['Aún no hay resultado guardado para este sorteo: aparece cuando se anuncia.','Poko gen rezilta pou tiraj sa a — li parèt apre yo anonse tiraj la.'],
-'Pending':['Pendiente','Annatant'],'About this data':['Acerca de estos datos','Konsènan done sa yo']
+'Home':['Inicio','Akèy'],'Pending':['Pendiente','Annatant'],'About this data':['Acerca de estos datos','Konsènan done sa yo']
 };
 var P={'Synced ':['Sincronizado ','Senkronize ']}; // prefix matches
 var H={ // element HTML by key
